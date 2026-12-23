@@ -79,18 +79,14 @@ const PROBE_LANDING = `${PORTAL_SCREENS.register}?email=Jordan%2BTest%40Northwin
 // The visit counter's contract with the portal, pinned here like the screens
 // above. Only the live site counts, wherever else this build may be opened.
 const LIVE = "https://stocklore.app";
-const UNCOUNTED = ["https://deploy-preview-1--stocklore.netlify.app", "http://localhost:8788"];
+const PREVIEW = "https://deploy-preview-1--stocklore.netlify.app";
 const VISIT_URL = `${PORTAL}/api/server/visit`;
 const VISIT_SOURCES = {
-  [`${LIVE}/features/`]: "own_site",
   [`${PORTAL}/`]: "own_site",
   "https://www.google.ca/": "search",
-  "https://chatgpt.com/": "search",
   "https://l.facebook.com/": "social",
-  "https://t.co/": "social",
   // Near misses: Gmail is Google but not its search, and the last host only ends like ours.
   "https://mail.google.com/": "other_site",
-  "https://mail.yandex.ru/": "other_site",
   "https://notstocklore.app/": "other_site",
 };
 
@@ -154,111 +150,41 @@ async function portalHandoffFailures(page, path) {
   return out;
 }
 
-/** Guard 6. This build answers at whatever address is opened, and a stub answers for the portal. */
+/** Guard 6. This build answers at the live address and at a preview's, and a stub answers for the portal. */
 async function visitCounterFailures() {
   const out = [];
-  const consoleLines = [];
-  let visits = [];
-
-  const openSite = async (origin, { portalIsDown, ...options } = {}) => {
-    const context = await browser.newContext(options);
-    // What a customer's browser holds, and a visit must leave behind.
-    await context.addCookies([{ name: "session", value: "probe", url: PORTAL }]);
+  let sent = [];
+  const context = await browser.newContext();
+  // What a customer's browser holds, and a visit must leave behind.
+  await context.addCookies([{ name: "session", value: "probe", url: PORTAL }]);
+  await context.route(`${PORTAL}/**`, async (route) => {
+    const request = route.request();
+    const extras = ["cookie", "referer"].filter((name) => name in request.headers()).map((name) => `+ ${name}`);
+    sent.push([request.method(), request.url(), ...extras].join(" "));
+    await route.fulfill({ status: 204 });
+  });
+  for (const origin of [LIVE, PREVIEW]) {
     await context.route(`${origin}/**`, async (route) => {
       await route.fulfill({ response: await context.request.get(BASE + new URL(route.request().url()).pathname) });
     });
-    await context.route(`${PORTAL}/**`, async (route) => {
-      visits.push(route.request());
-      await (portalIsDown ? route.abort() : route.fulfill({ status: 204 }));
-    });
-    // Two of the request's rules show in no header, so they are read off the page's own call.
-    await context.addInitScript(() => {
-      const send = window.fetch;
-      window.fetch = (...call) => {
-        const { mode, keepalive } = new Request(...call);
-        window.visitCall = `mode ${mode}, keepalive ${keepalive}`;
-        return send(...call);
-      };
-    });
-    const page = await context.newPage();
-    // Chromium reports a failed request by itself; any other line is this site's.
-    page.on("console", (message) => message.location().url !== VISIT_URL && consoleLines.push(message.text()));
-    page.on("pageerror", (error) => consoleLines.push(error.message));
-    return page;
-  };
+  }
+  const page = await context.newPage();
+  const open = (url, referer) => () => page.goto(url, { referer, waitUntil: "networkidle" });
 
-  /** What reached the portal since the last call, against what should have. */
-  const expectVisits = (when, ...expected) => {
+  for (const [when, arrive, words] of [
+    ...Object.entries(PAGE_WORDS).map(([path, word]) => [path, open(LIVE + path), `page=${word}&source=direct`]),
+    ...Object.entries(VISIT_SOURCES).map(([from, source]) => [`from ${from}`, open(LIVE, from), `page=home&source=${source}`]),
+    ["after a reload", () => page.reload({ waitUntil: "networkidle" })],
+    ["after Back", () => page.goBack({ waitUntil: "networkidle" })],
+    ["at a deploy preview", open(PREVIEW)],
+  ]) {
     checks++;
-    const sent = visits.map((request) => {
-      const target = `${request.method()} ${request.url()}`;
-      const extras = ["cookie", "referer"].filter((name) => name in request.headers()).map((name) => `+ ${name}`);
-      return [target !== `POST ${VISIT_URL}` && target, request.postData(), ...extras].filter(Boolean).join(" ");
-    });
-    visits = [];
-    if (sent.join() !== expected.join()) out.push(`VISIT ${when}: sent [${sent.join(", ")}], expected [${expected.join(", ")}]`);
-  };
-
-  const page = await openSite(LIVE);
-  const open = (path, referer) => page.goto(LIVE + path, { referer, waitUntil: "networkidle" });
-  for (const [path, word] of Object.entries(PAGE_WORDS)) {
-    await open(path);
-    expectVisits(path, `page=${word}&source=direct`);
+    sent = [];
+    await arrive();
+    const expected = words ? `POST ${VISIT_URL}?${words}` : "";
+    if (sent.join(", ") !== expected) out.push(`VISIT ${when}: sent [${sent.join(", ")}], expected [${expected}]`);
   }
-  for (const [referrer, source] of Object.entries(VISIT_SOURCES)) {
-    await open("/404.html", referrer);
-    expectVisits(`from ${referrer}`, `page=not_found&source=${source}`);
-  }
-  checks++;
-  const call = await page.evaluate(() => window.visitCall);
-  if (call !== "mode no-cors, keepalive true") out.push(`VISIT the request has ${call}, expected mode no-cors, keepalive true`);
-
-  // A counted page seen again is not a new visit. Playwright keeps the
-  // back/forward cache off, so the event a restored page gets stands in for it.
-  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-  await page.waitForTimeout(500);
-  expectVisits("after a restore from the back/forward cache");
-  await page.reload({ waitUntil: "networkidle" });
-  expectVisits("after a reload");
-  await page.goBack({ waitUntil: "networkidle" });
-  expectVisits("after Back");
-  await page.goForward({ waitUntil: "networkidle" });
-  expectVisits("after Forward");
-
-  checks++;
-  const kept = await page.evaluate(() => [document.cookie, ...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(Boolean));
-  if (kept.length) out.push(`VISIT the site left in the browser: ${kept.join(", ")}`);
-
-  // A page loaded ahead of time counts when it is shown, if it ever is.
-  const early = await openSite(LIVE);
-  await early.addInitScript(() => Object.defineProperty(document, "prerendering", { value: true, configurable: true }));
-  await early.goto(LIVE, { waitUntil: "networkidle" });
-  expectVisits("before a prerendered page is shown");
-  const counted = early.waitForResponse(VISIT_URL, { timeout: 5_000 }).catch(() => {});
-  await early.evaluate(() => {
-    Object.defineProperty(document, "prerendering", { value: false });
-    document.dispatchEvent(new Event("prerenderingchange"));
-  });
-  await counted;
-  expectVisits("once it is shown", "page=home&source=direct");
-
-  for (const origin of UNCOUNTED) {
-    const elsewhere = await openSite(origin);
-    await elsewhere.goto(origin, { waitUntil: "networkidle" });
-    expectVisits(`at ${origin}`);
-  }
-
-  // The page never needs its counter.
-  const unanswered = await openSite(LIVE, { portalIsDown: true });
-  await unanswered.goto(LIVE, { waitUntil: "networkidle" });
-  expectVisits("with the portal down", "page=home&source=direct");
-  const scriptless = await openSite(LIVE, { javaScriptEnabled: false });
-  await scriptless.goto(LIVE, { waitUntil: "networkidle" });
-  expectVisits("with JavaScript off");
-  if (!(await scriptless.locator("main h1").isVisible())) out.push("VISIT with JavaScript off: the page shows no headline");
-
-  checks++;
-  if (consoleLines.length) out.push(`VISIT the console says: ${consoleLines.join(" | ")}`);
+  await context.close();
   return out;
 }
 

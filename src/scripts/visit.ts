@@ -25,31 +25,20 @@ const sourceOf = (referrer: string): VisitSource => {
   return SOCIAL.test(host) ? "social" : "other_site";
 };
 
-const countVisit = async () => {
-  const { page, visitUrl } = document.body.dataset;
-  try {
-    // Not sendBeacon: it always sends the portal's cookies and stores any it answers with.
-    await fetch(visitUrl!, {
-      method: "POST",
-      mode: "no-cors",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      keepalive: true, // still sent when the visitor leaves at once
-      body: new URLSearchParams({ page: page!, source: sourceOf(document.referrer) }),
-    });
-  } catch {
-    // The visitor loses nothing, so there is nothing to say or retry.
-  }
-};
-
-// Reload, Back and Forward show a page that was already counted. So does the
-// back/forward cache, which never runs this again: don't count on `pageshow`.
+// Reload, Back and Forward show a page that was already counted.
 const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
 const isNewView = navigation?.type !== "reload" && navigation?.type !== "back_forward";
 
 // Only the live site counts, not a deploy preview, localhost or the merge gate.
 if (location.origin === import.meta.env.SITE && isNewView) {
-  // A browser may load a page ahead of time and never show it.
-  if ("prerendering" in document && document.prerendering) document.addEventListener("prerenderingchange", countVisit, { once: true });
-  else countVisit();
+  const { page, visitUrl } = document.body.dataset;
+  const words = new URLSearchParams({ page: page!, source: sourceOf(document.referrer) });
+  // Not sendBeacon: it always sends the portal's cookies and stores any it answers with.
+  fetch(`${visitUrl}?${words}`, {
+    method: "POST",
+    mode: "no-cors",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    keepalive: true, // still sent when the visitor leaves at once
+  }).catch(() => {}); // the visitor loses nothing, so there is nothing to say or retry
 }
