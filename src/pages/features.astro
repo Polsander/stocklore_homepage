@@ -8,17 +8,13 @@ import { FEATURE_AREAS } from "../data/features";
 ---
 
 <BaseLayout
-  title="Features · Stocklore — Inventory & Manufacturing for Canadian SMBs"
-  description="Everything Stocklore does today — ledger-backed inventory, multi-location stock, multi-level manufacturing, quotes and sales orders, CRA-ready invoicing and an AI assistant — and what's shipping next. Every claim badged honestly."
+  title="Features · Stocklore"
+  description="What Stocklore does today, from stock and builds to invoices, bills, payments and sales tax, and what is coming next."
 >
-  <PageHero
-    kicker="Features"
-    title="Everything in the loop"
-    lede="What Stocklore does today, and what's shipping next. Anything not live yet is badged — we'd rather under-promise than surprise you."
-  />
+  <PageHero title="What it does" lede="What Stocklore does today, and what is coming next. Anything that is not live yet says so." />
 
-  <div class="safe-x">
-    <div class="mx-auto w-full max-w-6xl py-16">
+  <div class="mx-auto w-[min(100%-2.5rem,73.75rem)]">
+    <div class="py-16">
       <!-- Area jump-nav -->
       <nav aria-label="Feature areas" class="mb-14 flex flex-wrap gap-2">
         {
@@ -37,10 +33,10 @@ import { FEATURE_AREAS } from "../data/features";
         {
           FEATURE_AREAS.map(({ id, title, lede, items }) => (
             <section id={id} aria-labelledby={`${id}-title`} class="scroll-mt-24">
-              <p class="text-xs font-semibold uppercase tracking-widest text-brand">{title}</p>
-              <h2 id={`${id}-title`} class="mt-2 font-heading text-2xl font-bold sm:text-3xl">
-                {lede}
+              <h2 id={`${id}-title`} class="font-heading text-3xl font-semibold sm:text-4xl">
+                {title}
               </h2>
+              <p class="mt-2 text-lg text-muted-foreground">{lede}</p>
               <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map(({ title: itemTitle, blurb, status }) => (
                   <Card class="flex flex-col gap-2">

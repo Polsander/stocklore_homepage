@@ -1,0 +1,21 @@
+---
+import Coming from "./Coming.astro";
+import { accounts, amount, trialTotal } from "../../data/example";
+const shown = accounts.filter((a) => a.shown);
+---
+
+<div class="ui panel trial" role="img" aria-label="Example trial balance: accounts with the codes an accountant files by, debits and credits equal">
+  <div class="top"><b>Trial balance <Coming of="yearEnd" /></b><span>Year ended Dec 31, {shown.length} of {accounts.length} accounts</span></div>
+  <div class="row quiet"><i>GIFI</i><span>Account</span><span class="num">Debit</span><span class="num">Credit</span></div>
+  {
+    shown.map(({ gifi, name, debit, credit }) => (
+      <div class="row">
+        <i>{gifi}</i>
+        <span>{name}</span>
+        <span class="num">{debit && amount(debit)}</span>
+        <span class="num">{credit && amount(credit)}</span>
+      </div>
+    ))
+  }
+  <div class="row sum"><i></i><span>All {accounts.length}</span><span class="num">{amount(trialTotal)}</span><span class="num">{amount(trialTotal)}</span></div>
+</div>

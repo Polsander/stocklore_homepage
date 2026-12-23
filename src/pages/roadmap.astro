@@ -13,10 +13,10 @@ const months = shippedByMonth();
   title="Updates & Roadmap · Stocklore"
   description="Monthly Stocklore product updates plus the roadmap ahead — what's new, what's being built now, and what's planned next."
 >
-  <PageHero kicker="Updates & roadmap" title="What's new in Stocklore" lede="Monthly product updates, what we're building now, and what's planned ahead." />
+  <PageHero title="What's new in Stocklore" lede="Monthly product updates, what we're building now, and what's planned ahead." />
 
-  <div class="safe-x">
-    <div class="mx-auto w-full max-w-4xl py-16">
+  <div class="mx-auto w-[min(100%-2.5rem,73.75rem)]">
+    <div class="w-full max-w-4xl py-16">
       <!-- Shipped timeline -->
       <section aria-labelledby="shipped-title">
         <h2 id="shipped-title" class="flex items-center gap-3 font-heading text-2xl font-bold">
@@ -53,7 +53,7 @@ const months = shippedByMonth();
         <div class="mt-6 space-y-4">
           {
             inProgress.map((item) => (
-              <Card class="border-l-4 !border-l-[var(--badge-progress-fg)]">
+              <Card>
                 <p class="font-heading font-bold">{item.title}</p>
                 <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.blurb}</p>
               </Card>

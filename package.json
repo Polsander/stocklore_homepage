@@ -15,7 +15,9 @@
   "dependencies": {
     "@astrojs/netlify": "^6.6.5",
     "@astrojs/sitemap": "^3.7.3",
-    "@fontsource-variable/roboto": "^5.3.0",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@tailwindcss/vite": "^4.3.2",
     "astro": "^5.1.6",
     "googleapis": "^159.0.0",

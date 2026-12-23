@@ -20,7 +20,7 @@ export const SITE = {
   privacyUrl: portalPage("/privacy"),
   supportEmail: "support@stocklore.app",
   description:
-    "See and manage your whole product business — inventory, purchasing, sales, and CRA-ready invoicing in one tool for Canadian small business, with multi-level manufacturing and an AI assistant that drafts the work for your approval. Free during open beta.",
+    "Quotes, stock, purchasing, builds, invoices, payments and sales tax for Canadian shops that make, stock, buy and sell, with an assistant that asks before it changes anything. Free during the beta.",
   ogImage: "/og.png",
 } as const;
 

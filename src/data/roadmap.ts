@@ -28,6 +28,23 @@ export interface RoadmapItem {
 export const ROADMAP: RoadmapItem[] = [
   // ── Shipped ────────────────────────────────────────────────────────────────
   {
+    id: "bills-payments-credits",
+    title: "Bills, payments and credits",
+    blurb:
+      "Record supplier bills and check them against what arrived, take deposits and payments, split one payment across several invoices, and correct a mistake with a credit note.",
+    status: "shipped",
+    area: "purchasing",
+    date: "2026-12",
+  },
+  {
+    id: "assistant-files-out",
+    title: "Files from the assistant",
+    blurb: "Ask for a spreadsheet or a PDF and the assistant generates it for you to download.",
+    status: "shipped",
+    area: "ai",
+    date: "2026-10",
+  },
+  {
     id: "assistant-web-dashboards",
     title: "The assistant searches the web and builds dashboards",
     blurb:
@@ -224,9 +241,8 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     id: "competitive-study",
-    title: "Mapped the entire competitive field",
-    blurb:
-      "We scored Stocklore against 27 competitors across a 106-feature taxonomy — and published the verdicts into our own roadmap. What you see below is what that research said to build.",
+    title: "Studied what else is out there",
+    blurb: "We compared Stocklore with 27 other products, feature by feature, and used what we learned to decide what to build.",
     status: "shipped",
     area: "platform",
     date: "2026-06",
@@ -237,16 +253,9 @@ export const ROADMAP: RoadmapItem[] = [
     id: "bookkeeping",
     title: "Bookkeeping, built in",
     blurb:
-      "Books your accountant can file from, in stages: tax codes that carry GST and PST as separate components first, then bills, payments and credit notes, a chart of accounts, and month-end — profit & loss, balance sheet, general ledger and a GST/HST return worksheet.",
+      "Tax codes, bills, payments, credits and the GST/HST worksheet are in. Next is the ledger behind them: a chart of accounts, bank matching, and month-end with a profit and loss, a balance sheet and a general ledger.",
     status: "in-progress",
     area: "platform",
-  },
-  {
-    id: "assistant-files-out",
-    title: "Files from the assistant",
-    blurb: "Ask for a spreadsheet or a PDF and the assistant generates it for you to download.",
-    status: "in-progress",
-    area: "ai",
   },
 
   // ── Up next ───────────────────────────────────────────────────────────────

@@ -21,8 +21,8 @@ interface Props {
 const { class: className = "" } = Astro.props;
 ---
 
-<form method="get" action={SITE.registerUrl} data-signup-form class:list={["w-full max-w-xl", className]}>
-  <div class="flex flex-col gap-3 sm:flex-row">
+<form method="get" action={SITE.registerUrl} data-signup-form class:list={["w-full max-w-[28.75rem]", className]}>
+  <div class="flex flex-col gap-2 min-[23.75rem]:flex-row">
     <label class="min-w-0 flex-1">
       <span class="sr-only">Work email</span>
       <input
@@ -30,10 +30,10 @@ const { class: className = "" } = Astro.props;
         name="email"
         autocomplete="email"
         required
-        placeholder="you@company.com"
-        class="min-h-12 w-full rounded-md border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground"
+        placeholder="Work email"
+        class="min-h-13 w-full rounded-md border border-input bg-white px-3.5 text-base text-foreground placeholder:text-muted-foreground"
       />
     </label>
-    <Button type="submit" size="lg" class="shrink-0">Get started — it's free</Button>
+    <Button type="submit" size="lg" class="min-h-13 shrink-0 whitespace-nowrap">Start free</Button>
   </div>
 </form>
