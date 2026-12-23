@@ -1,0 +1,22 @@
+---
+/**
+ * The planned text conversation. Two rules of the design it draws: questions are
+ * answered in the thread, and a change is only ever approved in the app, through
+ * a link. Never draw a "reply YES to send".
+ */
+import { isLive } from "../../data/capabilities";
+---
+
+<div
+  class="phone"
+  role="img"
+  aria-label="Example text conversation: asking who still owes money, then asking for reminders, which wait for approval in the app"
+>
+  <div>
+    <p class="who">Stocklore<small>{isLive("texting") ? "An example" : "Example of what is coming"}</small></p>
+    <p class="me">who still owes us?</p>
+    <p>$18,041.00 on 6 invoices. Two are late: Beckett Dental, $4,859.00, 34 days. Rosa Marchetti, $1,356.00, 12 days.</p>
+    <p class="me">remind them both</p>
+    <p>Two reminders are drafted. Nothing goes out until you approve them in the app: <u>open the drafts</u></p>
+  </div>
+</div>

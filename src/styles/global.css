@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
 /* Static theme values (fonts). Colors live in :root below and are bridged
-   into utilities via @theme inline.
-   The whole site is unified on Roboto — both tokens resolve to the same
-   family, so the `font-heading` utility keeps working (headings stay bold)
-   while every surface renders one typeface. */
+   into utilities via @theme inline. Headings are a serif, everything else a
+   plain sans; --font-app is the app's own typeface, for pictures of the app. */
 @theme {
-  --font-sans: "Roboto Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-heading: "Roboto Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --font-app: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -38,69 +37,49 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Design tokens — the standalone pastel/cream marketing palette.
-   Light-only by decision (2026-07-14): the site diverged from the app's
-   token values (the app keeps #6268FF on warm paper; this palette lifts the
-   same periwinkle family into creamy pastels, summate.io-style).
-
-   Contrast discipline: pastel FILLS always pair with a dark ink token —
-   every pair below was numerically verified ≥ 4.5:1 (most ≥ 6:1).
+   Design tokens: green ledger paper, dark green ink. Light-only.
+   Every text colour is at least 4.5:1 on the surfaces it is used on.
 --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
   --radius: 0.625rem; /* 10px base drives the whole radius scale */
 
-  /* Creamy surfaces + warm ink */
-  --background: #faf6ed;
-  --foreground: #3d3a2f;
-  --card: #fffdf7;
-  --card-foreground: #3d3a2f;
+  --background: #e6f0e4;
+  --foreground: #12261b;
+  --card: #fbfdf9;
+  --card-foreground: #12261b;
 
-  /* The periwinkle family, pastel-tinted.
-     --primary        soft periwinkle for borders/washes/decor (never text-bearing)
-     --primary-strong the pastel CTA/chip FILL
-     --primary-foreground the deep-indigo INK on those fills (7.1:1)
-     --brand-text     the periwinkle used AS TEXT on cream/card/muted (≥ 5.2:1) */
-  --primary: #a5a9ff;
-  --primary-strong: #bfc3ff;
-  --primary-foreground: #252a86;
-  --brand-text: #4a50dc;
-  --secondary: #c7caff;
-  --lightest: #e9ebff;
+  --primary: #12261b;
+  /* The button fill and the ink on it. */
+  --primary-strong: #12261b;
+  --primary-foreground: #ffffff;
+  /* Links and small accents set as text. */
+  --brand-text: #1c5f3e;
+  --secondary: #cfe0ce;
+  --lightest: #d8e5d8;
 
-  --muted: #f3eee1;
-  --muted-foreground: #736c59;
-  --accent: #f0e9d8;
-  --accent-foreground: #454136;
-  --destructive: #b3261e;
-  --border: #e8e1cf;
-  --input: #dcd3bc;
-  --ring: #8f94ff;
-  --success: #1f7a3d;
+  --muted: #dae7d8;
+  --muted-foreground: #3f5548;
+  --accent: #d8e5d8;
+  --accent-foreground: #12261b;
+  --destructive: #a3231c;
+  --border: #b4c9b5;
+  --input: #5d7565;
+  --ring: #12261b;
+  --success: #1c5f3e;
 
-  /* Soft layered "card on a desk" shadows — warm-black based, no color glow */
-  --shadow-soft: 0 1px 2px rgb(74 62 40 / 0.05), 0 4px 14px -4px rgb(74 62 40 / 0.08);
-  --shadow-lifted: 0 2px 4px rgb(74 62 40 / 0.05), 0 14px 30px -12px rgb(74 62 40 / 0.16);
+  --shadow-soft: none;
+  --shadow-lifted: 0 10px 24px -14px rgb(18 38 27 / 0.35);
 
-  /* The pastel accent set — cheerful fills, each with its own AA ink. */
-  --pastel-peri: #e2e4ff;
-  --pastel-peri-ink: #333aa8;
-  --pastel-mint: #d9f2e0;
-  --pastel-mint-ink: #175230;
-  --pastel-peach: #ffe4d1;
-  --pastel-peach-ink: #7d3a17;
-  --pastel-butter: #fbeec9;
-  --pastel-butter-ink: #6e4d12;
-
-  /* Status badges ride the pastel set */
-  --badge-live-bg: var(--pastel-mint);
-  --badge-live-fg: var(--pastel-mint-ink);
-  --badge-progress-bg: var(--pastel-peach);
-  --badge-progress-fg: var(--pastel-peach-ink);
-  --badge-planned-bg: var(--pastel-peri);
-  --badge-planned-fg: var(--pastel-peri-ink);
-  --badge-vision-bg: var(--pastel-butter);
-  --badge-vision-fg: var(--pastel-butter-ink);
+  /* Status badges, each fill with its own ink. */
+  --badge-live-bg: #cfe8d4;
+  --badge-live-fg: #14492b;
+  --badge-progress-bg: #ffe7b8;
+  --badge-progress-fg: #5a3600;
+  --badge-planned-bg: #12261b;
+  --badge-planned-fg: #e6f0e4;
+  --badge-vision-bg: #e4e6e2;
+  --badge-vision-fg: #3f4a43;
 }
 
 /* Theme-aware shadow utilities (runtime vars can't live in @theme) */
@@ -116,66 +95,6 @@
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
-/* ---------------------------------------------------------------------------
-   Atmosphere & motion — softened for the flatter, airier summate-style look
-   (film grain removed; the aurora survives as a faint pastel wash).
---------------------------------------------------------------------------- */
-
-/* Faint pastel gradient wash — scoped inside a relative container. */
-@utility sl-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(55% 50% at 15% 8%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%),
-    radial-gradient(48% 48% at 88% 18%, color-mix(in oklab, var(--pastel-peach) 45%, transparent), transparent 72%),
-    radial-gradient(60% 55% at 82% 92%, color-mix(in oklab, var(--pastel-mint) 40%, transparent), transparent 72%),
-    radial-gradient(45% 45% at 8% 88%, color-mix(in oklab, var(--lightest) 45%, transparent), transparent 70%);
-}
-
-/* Staggered entrance — the orchestrated page-load moment (hero only). */
-@utility sl-animate-in {
-  opacity: 0;
-  animation: sl-fade-up 620ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-@keyframes sl-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* The signature periwinkle "scan stripe" highlight. */
-@utility sl-scan-mark {
-  background-color: color-mix(in oklab, var(--primary) 26%, transparent);
-  color: var(--brand-text);
-  border-radius: var(--radius-sm);
-  padding: 0 0.12em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-/* Gentle scroll reveals (summate-style). JS stamps `js-reveal` on <html> and
-   `sl-reveal` on sections, so content is NEVER hidden without JS; sections
-   fade/rise in as they enter the viewport. The global reduced-motion
-   kill-switch collapses the transition. */
-html.js-reveal .sl-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-html.js-reveal .sl-reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
 @layer base {
   * {
     border-color: var(--border);
@@ -183,7 +102,7 @@ html.js-reveal .sl-reveal.is-visible {
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 1.5rem;
   }
 
   body {
@@ -201,12 +120,13 @@ html.js-reveal .sl-reveal.is-visible {
   h6 {
     font-family: var(--font-heading);
     font-optical-sizing: auto;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 
   ::selection {

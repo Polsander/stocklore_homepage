@@ -62,7 +62,7 @@ const PORTAL_SCREENS = {
 // A link that says where it goes has to go there — "Get started" landing on
 // the sign-in form is the bug this guard exists for.
 const LINK_INTENTS = [
-  [/get started|start now|sign up|create|claim/i, PORTAL_SCREENS.register],
+  [/get started|start free|start now|sign up|create|claim/i, PORTAL_SCREENS.register],
   [/sign in|log in|open the app/i, PORTAL_SCREENS.signIn],
   [/terms/i, PORTAL_SCREENS.terms],
   [/privacy/i, PORTAL_SCREENS.privacy],

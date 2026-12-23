@@ -1,15 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/sections/Hero.astro";
-import BenefitStrip from "../components/sections/BenefitStrip.astro";
-import ProductTour from "../components/sections/ProductTour.astro";
-import WhyStocklore from "../components/sections/WhyStocklore.astro";
-import BetaPricing from "../components/sections/BetaPricing.astro";
-import AgentFirst from "../components/sections/AgentFirst.astro";
-import Faq from "../components/sections/Faq.astro";
-import CtaBand from "../components/sections/CtaBand.astro";
+import SignupEmailForm from "../components/sections/SignupEmailForm.astro";
+import ApprovalDemo from "../components/home/ApprovalDemo.astro";
+import Coming from "../components/home/Coming.astro";
+import JobStory from "../components/home/JobStory.astro";
+import ReceiptToDraft from "../components/home/ReceiptToDraft.astro";
+import TaxWorksheet from "../components/home/TaxWorksheet.astro";
+import TextThread from "../components/home/TextThread.astro";
+import TrialBalance from "../components/home/TrialBalance.astro";
 import { SITE } from "../data/site";
-import { faqJsonLd } from "../data/faq";
+import { FAQ, faqJsonLd } from "../data/faq";
+import "../styles/home.css";
 
 const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
@@ -23,22 +24,128 @@ const softwareApplicationJsonLd = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "CAD",
-    description: "Free during open beta",
+    description: "Free during the beta",
   },
 };
 ---
 
 <BaseLayout
-  title="Stocklore — Inventory, Operations & Business Management for Canadian Small Business"
+  title="Stocklore: quotes, stock, invoices and sales tax in one place"
   description={SITE.description}
   jsonLd={[softwareApplicationJsonLd, faqJsonLd()]}
 >
-  <Hero />
-  <BenefitStrip />
-  <ProductTour />
-  <WhyStocklore />
-  <AgentFirst />
-  <BetaPricing />
-  <Faq />
-  <CtaBand />
+  <!-- One centre rule runs from the first screen to the last: your side on the left, the records on the right. -->
+  <div class="home">
+    <section class="wrap sides hero">
+      <h1><span>You do the work.</span> <span>The numbers keep up.</span></h1>
+      <p class="lead">
+        Stocklore runs quotes, stock, purchasing, builds, invoices and payments for Canadian shops that make, stock, buy and sell. Sales tax and who owes what
+        come out of the work itself.
+      </p>
+      <div>
+        <SignupEmailForm />
+        <p class="fine">Free during the beta. No card. Your free account includes a sample company to look around first.</p>
+      </div>
+    </section>
+
+    <JobStory />
+
+    <section class="wrap sides year" id="year">
+      <div>
+        <h2>Your sales tax is already added up.</h2>
+        <p>The GST/HST worksheet fills in from your invoices and bills. Open sales, tax charged or tax paid and see the documents behind it.</p>
+        <TaxWorksheet />
+      </div>
+      <div>
+        <h2>Year-end is next. <Coming of="yearEnd" /></h2>
+        <p>Profit and loss, balance sheet and a trial balance with the codes your accountant files by. One set of records, and no second system.</p>
+        <TrialBalance />
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="wrap sides">
+        <h2>For people who want the books right.</h2>
+        <ul>
+          <li><b>You can’t approve a bill for more than you received.</b> The order, the delivery and the bill have to agree.</li>
+          <li><b>Enter the same supplier invoice twice and Stocklore stops you.</b></li>
+          <li><b>Issued means issued.</b> A posted invoice is corrected with a credit or a void, never quietly edited.</li>
+          <li><b>Every change has a name and a date.</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ask">
+      <div class="wrap sides">
+        <div>
+          <h2>And you don’t have to type it.</h2>
+          <p>
+            Tell the assistant what happened. It writes the change up and shows you every part of it. It can also open the page and fill in the form while you
+            watch.
+          </p>
+          <p><b>Nothing in your records changes until you approve it.</b> Don’t want the assistant? Turn it off for the whole business.</p>
+        </div>
+        <ApprovalDemo />
+      </div>
+    </section>
+
+    <div class="wrap sides pair">
+      <section>
+        <h2>Hand it the paperwork</h2>
+        <p>A spreadsheet, a PDF or a photo becomes a draft. You check it before it is saved.</p>
+        <p><Coming of="documentsAnywhere" /> Forward the email, drop it in the chat, or hand over your old bookkeeping files.</p>
+        <ReceiptToDraft />
+      </section>
+      <section>
+        <h2>Text it from the job <Coming of="texting" /></h2>
+        <p>
+          “Who still owes us?” Names and amounts come back in the thread. Nobody can move your money with a text: a change waits for your approval in the app.
+        </p>
+        <TextThread />
+      </section>
+    </div>
+
+    <section class="wrap sides ai">
+      <h2>Not tied to one AI company</h2>
+      <div>
+        <p>We can change the AI behind the assistant without changing how you work.</p>
+        <p><Coming of="aiChoice" /> Pick your own provider, bring your own key, or run it on a computer in your own office.</p>
+      </div>
+    </section>
+
+    <section class="wrap sides questions">
+      <div id="price">
+        <h2>Free during the beta</h2>
+        <p>Every feature that works today. No card. We tell you the price before any charge applies, and you choose whether to stay.</p>
+        <p class="fine">It’s a beta: keep your own copies. We may need to reset data, and we will try to warn you first.</p>
+      </div>
+      <div id="questions">
+        <h2 class="sr-only">Questions</h2>
+        {
+          FAQ.map(({ question, answer, link }, i) => (
+            <details open={i === 0}>
+              <summary>{question}</summary>
+              <p>
+                {answer}
+                {link && (
+                  <>
+                    {" "}
+                    <a href={link.href}>{link.label}</a>
+                  </>
+                )}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap sides last">
+      <h2>Do the next job here.</h2>
+      <div>
+        <SignupEmailForm />
+        <p class="fine">Free during the beta. No card. Sample company included.</p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>

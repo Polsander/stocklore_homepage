@@ -1,0 +1,21 @@
+---
+import { amount, delivery } from "../../data/example";
+---
+
+<div class="ui import" role="img" aria-label="Example: a photo of a lumber receipt beside the draft bill made from it, with one item to confirm">
+  <div class="receipt">
+    <p>NORTHLINE HARDWOODS<br />Kitchener ON</p>
+    <div><span>PLY MPL 3/4</span></div>
+    <div><span>10 @ 88.00</span><span>{amount(delivery.net)}</span></div>
+    <div><span>HST 13%</span><span>{amount(delivery.tax)}</span></div>
+    <div><b>TOTAL</b><b>{amount(delivery.total)}</b></div>
+  </div>
+  <div class="draft">
+    <span class="pill">Draft bill, check it</span>
+    <p class="title">Northline Hardwoods</p>
+    <div><span>Maple ply, 3/4 in</span><span class="num">10 × 88.00</span></div>
+    <div><span>HST you can claim</span><span class="num">{amount(delivery.tax)}</span></div>
+    <div><b>Total</b><b class="num">{amount(delivery.total)}</b></div>
+    <p class="doubt">Did you mean <b>Maple ply, 3/4 in, 4×8</b>?</p>
+  </div>
+</div>

@@ -9,18 +9,14 @@ import EmailCapture from "../components/sections/EmailCapture.astro";
   title="Get Updates · Stocklore"
   description="Join the Stocklore email list and get product updates as we ship new features — no spam, just what's new."
 >
-  <PageHero
-    kicker="Email list"
-    title="Get product updates"
-    lede="Leave your email and we'll send a short note when new features land — no spam, easy to leave."
-  />
+  <PageHero title="Get product updates" lede="Leave your email and we'll send a short note when new features land — no spam, easy to leave." />
 
-  <div class="safe-x">
-    <div class="mx-auto w-full max-w-xl py-16">
+  <div class="mx-auto w-[min(100%-2.5rem,73.75rem)]">
+    <div class="w-full max-w-xl py-16">
       <Card class="p-8">
         <EmailCapture />
       </Card>
-      <p class="mt-6 text-center text-sm text-muted-foreground">
+      <p class="mt-6 text-sm text-muted-foreground">
         Curious what's new? See the
         <a href="/roadmap" class="font-medium text-brand hover:underline">updates &amp; roadmap page</a>.
       </p>

@@ -73,7 +73,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     id: "manufacturing",
     title: "Manufacturing",
-    lede: "Real BOM depth — the kind rivals gate behind $300+/month tiers.",
+    lede: "Build from your own recipes, and the parts come off the shelf.",
     items: [
       {
         title: "Multi-level bills of materials",
@@ -130,7 +130,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     id: "sales",
     title: "Sales, invoicing & tax",
-    lede: "From quote to paid — CRA-ready from day one.",
+    lede: "From quote to paid, with the sales tax worked out on every line.",
     items: [
       { title: "Quotes", blurb: "Start a sales order as a quote, send it as a PDF, and convert it to an order in one click.", status: "live" },
       {
@@ -142,8 +142,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Invoices", blurb: "Draft → confirmed workflow with delivery and payment status, PDF export, and email straight from the app.", status: "live" },
       {
         title: "Canadian tax, natively",
-        blurb:
-          "GST, HST and PST rates for any province or territory, each mapped to its GST34 line. A line carries one rate today, so GST + PST provinces use a combined rate.",
+        blurb: "GST, HST, PST and QST on your documents, each worked out separately from dated tax codes.",
         status: "live",
       },
       { title: "Tax modes", blurb: "Tax-exclusive, tax-inclusive, or non-taxable — per document.", status: "live" },
@@ -164,7 +163,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       {
         title: "Drafts the work, you approve",
         blurb:
-          "It drafts documents, status changes, stock adjustments, contacts and products; each card shows every field, and nothing happens until you approve.",
+          "It drafts documents, status changes, stock adjustments, contacts and products; each card shows what will change, and nothing in your records changes until you approve it.",
         status: "live",
       },
       { title: "Emails invoices", blurb: "It prepares the email to your customer and sends it only after you confirm twice.", status: "live" },
@@ -172,7 +171,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Custom dashboards", blurb: "Describe a chart and it drafts, previews and publishes a dashboard for you.", status: "live" },
       {
         title: "Ask from anywhere",
-        blurb: "An Ask assistant button on records; it can take you to the right screen and point at what you need.",
+        blurb:
+          "An Ask assistant button on records. It can take you to the right screen, walk you through the steps, or fill in the open form and stop before Save.",
         status: "live",
       },
       {
@@ -180,7 +180,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
         blurb: "Unshipped orders and late purchase orders come with a proposed fix you can approve in one click.",
         status: "live",
       },
-      { title: "Files from the assistant", blurb: "Ask for a spreadsheet or PDF and download what it generates.", status: "in-progress" },
+      { title: "Files from the assistant", blurb: "Ask for a spreadsheet or PDF and download what it generates.", status: "live" },
       { title: "Files into the chat", blurb: "Attach a spreadsheet, PDF or photo to a message and it works from it.", status: "planned" },
     ],
   },
@@ -192,7 +192,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Roles enforced server-side", blurb: "Admin, edit, and view floors enforced on every single API route.", status: "live" },
       {
         title: "Import & export",
-        blurb: "18 kinds of data from our template or your own spreadsheet, plus PDFs and photos turned into draft documents; export everything to Excel.",
+        blurb: "18 kinds of data from our template or your own spreadsheet, plus PDFs and photos turned into draft documents; export your records to Excel.",
         status: "live",
       },
       { title: "Analytics dashboards", blurb: "Six built-in dashboards, including receivables, payables and a 90-day cash forecast.", status: "live" },
@@ -215,15 +215,33 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     id: "bookkeeping",
     title: "Bookkeeping",
-    lede: "Books your accountant can file from — being built now, in stages.",
+    lede: "Sales tax, bills and payments today. The ledger and the reports your accountant works from are being built.",
     items: [
-      { title: "Tax codes with GST and PST components", blurb: "One tax code carrying each component separately, for every province.", status: "in-progress" },
-      { title: "Bills, payments & credit notes", blurb: "Supplier bills, customer payments, deposits, refunds and credits.", status: "planned" },
+      {
+        title: "GST/HST return worksheet",
+        blurb: "Fills in from your invoices and bills. Open sales, tax charged or tax paid to see the documents behind it. You file the return yourself.",
+        status: "live",
+      },
+      {
+        title: "Supplier bills checked against what arrived",
+        blurb: "A bill for goods on a purchase order can't be posted for more than you received, and the same supplier invoice can't be entered twice.",
+        status: "live",
+      },
+      {
+        title: "Payments, deposits & refunds",
+        blurb: "Record money in and out, split one payment across invoices, and see what is still owed.",
+        status: "live",
+      },
+      {
+        title: "Credit notes & supplier credits",
+        blurb: "Correct a billed mistake line by line, and put goods back in stock if they came back.",
+        status: "live",
+      },
       { title: "Chart of accounts & journal", blurb: "A Canadian chart of accounts with every transaction posted to it.", status: "planned" },
       { title: "Banking & reconciliation", blurb: "Match your bank activity to your books.", status: "planned" },
       {
         title: "Month-end reports",
-        blurb: "Profit & loss, balance sheet, general ledger, a GST/HST return worksheet, and a period journal for QuickBooks Online.",
+        blurb: "Profit & loss, balance sheet, general ledger, and the entries for the period.",
         status: "planned",
       },
     ],

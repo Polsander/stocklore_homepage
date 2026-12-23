@@ -3,116 +3,25 @@ import { SITE } from "../../data/site";
 import Logo from "./Logo.astro";
 import Button from "../ui/Button.astro";
 
-const NAV = [{ href: "/contact", label: "Contact" }];
-
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isActive = (href: string) => path === href;
+const NAV = [
+  { href: "/#year", label: "Year-end" },
+  { href: "/#price", label: "Price" },
+  { href: "/#questions", label: "Questions" },
+];
+const LINK = "min-h-11 items-center text-base underline-offset-4 hover:underline";
 ---
 
-<!-- summate-style header: logo left, links centered, actions right. Sticky
-     (kept for UX), solid cream surface with a hairline border. -->
-<header class="safe-x sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
-  <div class="mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-    <Logo />
-
-    <nav class="hidden items-center justify-center gap-1 lg:flex" aria-label="Main">
-      {
-        NAV.map(({ href, label }) => (
-          <a
-            href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            class:list={[
-              "inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
-              isActive(href) ? "text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            ]}
-          >
-            {label}
-          </a>
-        ))
-      }
-    </nav>
-
-    <div class="flex items-center justify-end gap-2">
-      <a
-        href={SITE.signInUrl}
-        class="hidden min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
-      >
-        Sign in
-      </a>
-      <div class="hidden sm:block">
-        <Button href={SITE.registerUrl} size="sm">Get started</Button>
-      </div>
-
-      <button
-        type="button"
-        data-menu-toggle
-        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Open menu"
-      >
-        <svg data-icon-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-        <svg
-          data-icon-close
-          class="hidden h-5 w-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <div id="mobile-menu" hidden class="border-t border-border lg:hidden">
-    <nav class="mx-auto flex w-full max-w-6xl flex-col gap-1 py-3" aria-label="Mobile">
-      {
-        NAV.map(({ href, label }) => (
-          <a
-            href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            class="flex min-h-11 items-center gap-1.5 rounded-md px-3 text-base font-medium text-foreground hover:bg-muted"
-          >
-            {label}
-          </a>
-        ))
-      }
-      <div class="mt-2 flex flex-col gap-2 border-t border-border pt-3">
-        <a href={SITE.signInUrl} class="flex min-h-11 items-center rounded-md px-3 text-base font-medium text-muted-foreground hover:bg-muted"> Sign in </a>
-        <Button href={SITE.registerUrl} class="mx-3">Get started — it's free</Button>
-      </div>
-    </nav>
-  </div>
+<header class="mx-auto flex min-h-18 w-[min(100%-2.5rem,73.75rem)] flex-wrap items-center gap-x-4 gap-y-1 md:min-h-19 md:gap-x-7">
+  <Logo class="mr-auto" />
+  <nav class="hidden gap-7 md:flex" aria-label="Main">
+    {
+      NAV.map(({ href, label }) => (
+        <a href={href} class:list={["inline-flex", LINK]}>
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+  <a href={SITE.signInUrl} class:list={["inline-flex whitespace-nowrap", LINK]}>Sign in</a>
+  <Button href={SITE.registerUrl} class="whitespace-nowrap max-[21.5rem]:hidden">Start free</Button>
 </header>
-
-<script>
-  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const menu = document.getElementById("mobile-menu");
-
-  if (toggle && menu) {
-    const setOpen = (open: boolean) => {
-      menu.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-      toggle.querySelector("[data-icon-open]")?.classList.toggle("hidden", open);
-      toggle.querySelector("[data-icon-close]")?.classList.toggle("hidden", !open);
-    };
-
-    toggle.addEventListener("click", () => setOpen(menu.hidden));
-    menu.addEventListener("click", (e) => {
-      if ((e.target as HTMLElement).closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !menu.hidden) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-  }
-</script>
