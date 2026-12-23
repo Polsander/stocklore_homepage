@@ -11,7 +11,9 @@
  *   4. every sign-up form is a plain GET to /register whose one field is
  *      `email`, and submitting it really arrives URL-encoded.
  * And once per run:
- *   5. /favicon.svg is still a byte-for-byte copy of the portal's mark.
+ *   5. /favicon.svg is still a byte-for-byte copy of the portal's mark;
+ *   6. each view of the live site sends the portal one visit, which says which
+ *      page it was and what kind of place the visitor came from, and no more.
  *
  * Usage:  node scripts/site-check.mjs [baseUrl]     (default http://localhost:8788)
  *   env:  SCREENSHOT_DIR=/path  → also saves review screenshots.
@@ -24,7 +26,9 @@ import { mkdirSync } from "node:fs";
 const BASE = process.argv[2] ?? "http://localhost:8788";
 const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR;
 
-const PAGES = ["/", "/features/", "/roadmap/", "/contact/", "/email/", "/404.html"];
+// Every page, and the word the visit counter sends for it (README › "The visit counter").
+const PAGE_WORDS = { "/": "home", "/features/": "features", "/roadmap/": "roadmap", "/contact/": "contact", "/email/": "updates", "/404.html": "not_found" };
+const PAGES = Object.keys(PAGE_WORDS);
 // The site is light-only by design decision (see docs/REDESIGN_PLAN.md addendum).
 const THEMES = ["light"];
 
@@ -71,6 +75,24 @@ const SIGNUP_FORMS = `form[data-signup-form], form[action^="${PORTAL}"]`;
 // Plus-addressing is the encoding trap: an unencoded `+` decodes to a space.
 const PROBE_EMAIL = "Jordan+Test@Northwind.co";
 const PROBE_LANDING = `${PORTAL_SCREENS.register}?email=Jordan%2BTest%40Northwind.co`;
+
+// The visit counter's contract with the portal, pinned here like the screens
+// above. Only the live site counts, wherever else this build may be opened.
+const LIVE = "https://stocklore.app";
+const UNCOUNTED = ["https://deploy-preview-1--stocklore.netlify.app", "http://localhost:8788"];
+const VISIT_URL = `${PORTAL}/api/server/visit`;
+const VISIT_SOURCES = {
+  [`${LIVE}/features/`]: "own_site",
+  [`${PORTAL}/`]: "own_site",
+  "https://www.google.ca/": "search",
+  "https://chatgpt.com/": "search",
+  "https://l.facebook.com/": "social",
+  "https://t.co/": "social",
+  // Near misses: Gmail is Google but not its search, and the last host only ends like ours.
+  "https://mail.google.com/": "other_site",
+  "https://mail.yandex.ru/": "other_site",
+  "https://notstocklore.app/": "other_site",
+};
 
 // public/favicon.svg is a byte-for-byte copy of the portal's mark (open_ims
 // microservices/ims/client/src/assets/public/svgs/logo.svg). A re-traced or
@@ -129,6 +151,114 @@ async function portalHandoffFailures(page, path) {
     }
     await page.goto(BASE + path, { waitUntil: "networkidle" });
   }
+  return out;
+}
+
+/** Guard 6. This build answers at whatever address is opened, and a stub answers for the portal. */
+async function visitCounterFailures() {
+  const out = [];
+  const consoleLines = [];
+  let visits = [];
+
+  const openSite = async (origin, { portalIsDown, ...options } = {}) => {
+    const context = await browser.newContext(options);
+    // What a customer's browser holds, and a visit must leave behind.
+    await context.addCookies([{ name: "session", value: "probe", url: PORTAL }]);
+    await context.route(`${origin}/**`, async (route) => {
+      await route.fulfill({ response: await context.request.get(BASE + new URL(route.request().url()).pathname) });
+    });
+    await context.route(`${PORTAL}/**`, async (route) => {
+      visits.push(route.request());
+      await (portalIsDown ? route.abort() : route.fulfill({ status: 204 }));
+    });
+    // Two of the request's rules show in no header, so they are read off the page's own call.
+    await context.addInitScript(() => {
+      const send = window.fetch;
+      window.fetch = (...call) => {
+        const { mode, keepalive } = new Request(...call);
+        window.visitCall = `mode ${mode}, keepalive ${keepalive}`;
+        return send(...call);
+      };
+    });
+    const page = await context.newPage();
+    // Chromium reports a failed request by itself; any other line is this site's.
+    page.on("console", (message) => message.location().url !== VISIT_URL && consoleLines.push(message.text()));
+    page.on("pageerror", (error) => consoleLines.push(error.message));
+    return page;
+  };
+
+  /** What reached the portal since the last call, against what should have. */
+  const expectVisits = (when, ...expected) => {
+    checks++;
+    const sent = visits.map((request) => {
+      const target = `${request.method()} ${request.url()}`;
+      const extras = ["cookie", "referer"].filter((name) => name in request.headers()).map((name) => `+ ${name}`);
+      return [target !== `POST ${VISIT_URL}` && target, request.postData(), ...extras].filter(Boolean).join(" ");
+    });
+    visits = [];
+    if (sent.join() !== expected.join()) out.push(`VISIT ${when}: sent [${sent.join(", ")}], expected [${expected.join(", ")}]`);
+  };
+
+  const page = await openSite(LIVE);
+  const open = (path, referer) => page.goto(LIVE + path, { referer, waitUntil: "networkidle" });
+  for (const [path, word] of Object.entries(PAGE_WORDS)) {
+    await open(path);
+    expectVisits(path, `page=${word}&source=direct`);
+  }
+  for (const [referrer, source] of Object.entries(VISIT_SOURCES)) {
+    await open("/404.html", referrer);
+    expectVisits(`from ${referrer}`, `page=not_found&source=${source}`);
+  }
+  checks++;
+  const call = await page.evaluate(() => window.visitCall);
+  if (call !== "mode no-cors, keepalive true") out.push(`VISIT the request has ${call}, expected mode no-cors, keepalive true`);
+
+  // A counted page seen again is not a new visit. Playwright keeps the
+  // back/forward cache off, so the event a restored page gets stands in for it.
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await page.waitForTimeout(500);
+  expectVisits("after a restore from the back/forward cache");
+  await page.reload({ waitUntil: "networkidle" });
+  expectVisits("after a reload");
+  await page.goBack({ waitUntil: "networkidle" });
+  expectVisits("after Back");
+  await page.goForward({ waitUntil: "networkidle" });
+  expectVisits("after Forward");
+
+  checks++;
+  const kept = await page.evaluate(() => [document.cookie, ...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(Boolean));
+  if (kept.length) out.push(`VISIT the site left in the browser: ${kept.join(", ")}`);
+
+  // A page loaded ahead of time counts when it is shown, if it ever is.
+  const early = await openSite(LIVE);
+  await early.addInitScript(() => Object.defineProperty(document, "prerendering", { value: true, configurable: true }));
+  await early.goto(LIVE, { waitUntil: "networkidle" });
+  expectVisits("before a prerendered page is shown");
+  const counted = early.waitForResponse(VISIT_URL, { timeout: 5_000 }).catch(() => {});
+  await early.evaluate(() => {
+    Object.defineProperty(document, "prerendering", { value: false });
+    document.dispatchEvent(new Event("prerenderingchange"));
+  });
+  await counted;
+  expectVisits("once it is shown", "page=home&source=direct");
+
+  for (const origin of UNCOUNTED) {
+    const elsewhere = await openSite(origin);
+    await elsewhere.goto(origin, { waitUntil: "networkidle" });
+    expectVisits(`at ${origin}`);
+  }
+
+  // The page never needs its counter.
+  const unanswered = await openSite(LIVE, { portalIsDown: true });
+  await unanswered.goto(LIVE, { waitUntil: "networkidle" });
+  expectVisits("with the portal down", "page=home&source=direct");
+  const scriptless = await openSite(LIVE, { javaScriptEnabled: false });
+  await scriptless.goto(LIVE, { waitUntil: "networkidle" });
+  expectVisits("with JavaScript off");
+  if (!(await scriptless.locator("main h1").isVisible())) out.push("VISIT with JavaScript off: the page shows no headline");
+
+  checks++;
+  if (consoleLines.length) out.push(`VISIT the console says: ${consoleLines.join(" | ")}`);
   return out;
 }
 
@@ -209,6 +339,9 @@ for (const theme of THEMES) {
   await context.close();
 }
 
+// 6. The visit counter
+failures.push(...(await visitCounterFailures()));
+
 await browser.close();
 
 console.log(`\n${checks} checks across ${PAGES.length} pages × ${THEMES.length} themes × ${DEVICES.length} devices`);
@@ -217,4 +350,6 @@ if (failures.length) {
   for (const f of failures) console.error("  " + f);
   process.exit(1);
 }
-console.log("✅ zero horizontal overflow, zero serious/critical axe violations, portal links and sign-up forms on contract, favicon is the portal's mark");
+console.log(
+  "✅ zero horizontal overflow, zero serious/critical axe violations, portal links and sign-up forms on contract, favicon is the portal's mark, every visit counted once",
+);
