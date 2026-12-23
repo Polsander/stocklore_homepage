@@ -2,8 +2,9 @@
 /**
  * The email-first sign-up box. A plain GET form to the portal's /register:
  * its one field, `email`, becomes `?email=…`, and the portal opens on step 2
- * ("Finish creating your account") with the address filled in — or back on
- * step 1 with an error to fix if it doesn't validate.
+ * ("Create your account") with the address filled in, on sign-in when that
+ * address already has an account, or back on step 1 with an error to fix if it
+ * doesn't validate.
  *
  * Keep it a native form with no script. The browser URL-encodes the address
  * (`+` must arrive as %2B, or jordan+test@… decodes to "jordan test@…"), it
