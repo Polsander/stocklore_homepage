@@ -1,14 +1,36 @@
 import { google } from "googleapis";
 export const prerender = false; // makes this a dynamic server route
 
-export async function POST({ request }: { request: Request }) {
-  console.log("reached!");
-  try {
-    const data = await request.formData();
-    const name = data.get("name");
-    const email = data.get("email");
-    const date = new Date().toISOString();
+const NAME_MAX_LENGTH = 200;
+const EMAIL_MAX_LENGTH = 254;
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** The trimmed text of a form field, or null when it is missing, a file, empty or too long. */
+function readText(value: FormDataEntryValue | null | undefined, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text !== "" && text.length <= maxLength ? text : null;
+}
+
+function answer(status: number, body: { success: boolean; message?: string }): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+export async function POST({ request }: { request: Request }) {
+  // A body that isn't a form is refused like a form with nothing in it.
+  const data = await request.formData().catch(() => null);
+
+  const name = readText(data?.get("name"), NAME_MAX_LENGTH);
+  if (name === null) {
+    return answer(400, { success: false, message: `Please enter your name, up to ${NAME_MAX_LENGTH} characters.` });
+  }
+
+  const email = readText(data?.get("email"), EMAIL_MAX_LENGTH);
+  if (email === null || !EMAIL_SHAPE.test(email)) {
+    return answer(400, { success: false, message: "Please enter a valid email address, like you@business.ca." });
+  }
+
+  try {
     //Authentication
     const auth = new google.auth.GoogleAuth({
       credentials: JSON.parse(import.meta.env.GOOGLE_SERVICE_ACCOUNT_JSON),
@@ -22,17 +44,18 @@ export async function POST({ request }: { request: Request }) {
     await sheets.spreadsheets.values.append({
       spreadsheetId,
       range,
-      valueInputOption: "USER_ENTERED",
+      // RAW stores what the visitor sent as text. USER_ENTERED would run a name like "=1+1" as a formula.
+      valueInputOption: "RAW",
       requestBody: {
-        values: [[name, email, date]],
+        // The date is stored as text too; an ISO date still sorts in time order.
+        values: [[name, email, new Date().toISOString()]],
       },
     });
 
-    return new Response(JSON.stringify({ success: true }), { status: 200 });
+    return answer(200, { success: true });
   } catch (err) {
-    if (err instanceof Error) {
-      console.error(err.message);
-      return new Response(JSON.stringify({ success: false, message: err.message }), { status: 500 });
-    }
+    // The message only: the Google client's error object also carries the request, with the visitor's details in it.
+    console.error("Email sign-up failed:", err instanceof Error ? err.message : "unknown error");
+    return answer(500, { success: false, message: "Something went wrong. Please try again later." });
   }
 }
