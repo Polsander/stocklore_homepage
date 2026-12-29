@@ -15,7 +15,8 @@
  *   6. each view of the live site sends the portal one visit, which says which
  *      page it was and what kind of place the visitor came from, and no more;
  *   7. nobody is remembered before pressing "Allow", the two answers are equal,
- *      the answer is kept, and taking it back tells the portal to forget.
+ *      the answer is kept, and taking it back tells the portal to forget,
+ *      again and again until the portal says that it did.
  *
  * Usage:  node scripts/site-check.mjs [baseUrl]     (default http://localhost:8788)
  *   env:  SCREENSHOT_DIR=/path  → also saves review screenshots.
@@ -94,6 +95,7 @@ const VISIT_SOURCES = {
 // A link we share says what it is, whatever the browser names; a word we never gave out says nothing.
 const SHARED_LINKS = { "?from=ad": "ad", "?from=newsletter": "newsletter", "?from=qr_code": "qr_code", "?from=else": "search" };
 const VISITOR_COOKIE = "stocklore_visitor";
+const UNFORGOTTEN_COOKIE = "stocklore_forget";
 const VISITOR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 // public/favicon.svg is a byte-for-byte copy of the portal's mark (open_ims
@@ -158,10 +160,11 @@ async function portalHandoffFailures(page, path) {
 
 /**
  * A browser for guards 6 and 7. This build answers at the live address and at a preview's, and a stub answers for the
- * portal: `sent` lists every request it got.
+ * portal: `sent` lists every request it got, and `portal.answer` is the status it gives, or null while it can't be reached.
  */
 async function liveBrowser(options) {
   const sent = [];
+  const portal = { answer: 204 };
   const context = await browser.newContext(options);
   // What a customer's browser holds, and a visit must leave behind.
   await context.addCookies([{ name: "session", value: "probe", url: PORTAL }]);
@@ -169,14 +172,15 @@ async function liveBrowser(options) {
     const request = route.request();
     const extras = ["cookie", "referer"].filter((name) => name in request.headers()).map((name) => `+ ${name}`);
     sent.push([request.method(), request.url(), ...extras, ...(request.postData() ? [request.postData()] : [])].join(" "));
-    await route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
+    if (portal.answer === null) await route.abort("internetdisconnected");
+    else await route.fulfill({ status: portal.answer, headers: { "Access-Control-Allow-Origin": "*" } });
   });
   for (const origin of [LIVE, PREVIEW]) {
     await context.route(`${origin}/**`, async (route) => {
       await route.fulfill({ response: await context.request.get(BASE + new URL(route.request().url()).pathname) });
     });
   }
-  return { context, sent };
+  return { context, sent, portal };
 }
 
 /** Guard 6. */
@@ -281,6 +285,45 @@ async function permissionFailures() {
   await quiet.getByRole("button", { name: "Privacy choices" }).click();
   expect("Global Privacy Control is told so, and offered no Allow", await quiet.locator("[data-visitor-bar] button:visible").allInnerTexts(), ["OK"]);
   await signal.context.close();
+
+  // Taken back while the portal can't delete.
+  const { context: unlucky, sent: asked, portal } = await liveBrowser();
+  await unlucky.addCookies([{ name: VISITOR_COOKIE, value: id, domain: ".stocklore.app", path: "/", secure: true }]);
+  const later = await unlucky.newPage();
+  await later.clock.install();
+  const value = async (name) => (await unlucky.cookies(LIVE)).find((held) => held.name === name)?.value;
+  const answer = async (name) => {
+    await later.getByRole("button", { name: "Privacy choices" }).click();
+    await later.locator("[data-visitor-bar]").getByRole("button", { name }).click();
+  };
+  const askedDuring = async (act) => {
+    asked.length = 0;
+    await act();
+    await later.waitForTimeout(300);
+    return [...asked].sort();
+  };
+  const forget = (visitor_id) => `POST ${VISIT_URL}/forget ${JSON.stringify({ visitor_id })}`;
+  const next = () => later.goto(LIVE, { waitUntil: "networkidle" });
+  const counted = `POST ${VISIT_URL}?page=home&source=direct`;
+
+  await next();
+  portal.answer = 503;
+  expect("a delete that fails was asked for", await askedDuring(() => answer("No thanks")), [forget(id)]);
+  expect("a delete that failed is remembered, and the answer is still no", [await value(VISITOR_COOKIE), await value(UNFORGOTTEN_COOKIE)], ["no", id]);
+  // No leading dot: a browser sends it to this host alone, and not to the portal.
+  expect("what is left to delete is this site's own", (await unlucky.cookies(LIVE)).find(({ name }) => name === UNFORGOTTEN_COOKIE)?.domain, "stocklore.app");
+  portal.answer = null;
+  expect("a delete that failed is asked for again on the same page", await askedDuring(() => later.clock.runFor(5_000)), [forget(id)]);
+  // A second permission, taken back too, does not push the first one out.
+  await answer("Allow");
+  const second = await value(VISITOR_COOKIE);
+  await answer("No thanks");
+  portal.answer = 429;
+  expect("the next page asks for every delete that failed", await askedDuring(next), [counted, forget(id), forget(second)].sort());
+  portal.answer = 204;
+  expect("the page after it asks again", await askedDuring(next), [counted, forget(id), forget(second)].sort());
+  expect("a delete the portal confirmed is not asked for again", [await askedDuring(next), await value(UNFORGOTTEN_COOKIE)], [[counted], undefined]);
+  await unlucky.close();
   return out;
 }
 

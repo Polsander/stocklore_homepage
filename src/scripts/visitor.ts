@@ -7,6 +7,8 @@
  */
 const COOKIE = "stocklore_visitor";
 const NO = "no";
+/** The ids that were taken back and that the portal has not yet said it forgot. This site's own: the portal never gets it. */
+const UNFORGOTTEN = "stocklore_forget";
 /** Both are stated in the Privacy Policy, and the portal deletes what it stored after the first. */
 const ALLOW_DAYS = 90;
 const NO_DAYS = 180;
@@ -14,17 +16,29 @@ const NO_DAYS = 180;
 /** Global Privacy Control: the browser has already said no, for every site. */
 const saysNo = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
 
-const answer = (): string | undefined =>
+const read = (name: string): string | undefined =>
   document.cookie
     .split("; ")
-    .find((pair) => pair.startsWith(`${COOKIE}=`))
-    ?.slice(COOKIE.length + 1);
+    .find((pair) => pair.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
 
-const remember = (value: string, days: number): void => {
-  // Both sites share stocklore.app; anywhere else this build is opened, the cookie is that host's own.
-  const domain = location.origin === import.meta.env.SITE ? `; Domain=${location.hostname}` : "";
-  document.cookie = `${COOKIE}=${value}; Max-Age=${days * 86_400}; Path=/; SameSite=Lax; Secure${domain}`;
+const write = (name: string, value: string, days: number, domain = ""): void => {
+  document.cookie = `${name}=${value}; Max-Age=${days * 86_400}; Path=/; SameSite=Lax; Secure${domain}`;
 };
+
+const answer = (): string | undefined => read(COOKIE);
+
+// Both sites share stocklore.app; anywhere else this build is opened, the cookie is that host's own.
+const remember = (value: string, days: number): void =>
+  write(COOKIE, value, days, location.origin === import.meta.env.SITE ? `; Domain=${location.hostname}` : "");
+
+export const unforgotten = (): string[] => read(UNFORGOTTEN)?.split(".") ?? [];
+
+/** After as many days as an "Allow" lasts, the portal has deleted them unasked. */
+const keepUnforgotten = (ids: string[]): void => write(UNFORGOTTEN, ids.join("."), ids.length ? ALLOW_DAYS : 0);
+
+/** The portal said that it forgot this id. */
+export const forgotten = (id: string): void => keepUnforgotten(unforgotten().filter((held) => held !== id));
 
 /** A version 7 UUID, the one shape of id the portal takes: the time, then random bits. */
 const newId = (): string => {
@@ -48,7 +62,8 @@ export const allowedId = (): string | undefined => {
 
 /**
  * Show the bar until it is answered, and whenever "Privacy choices" is pressed.
- * `onAllow` gets a new id; `onWithdraw` gets the one that is no longer allowed.
+ * `onAllow` gets a new id; `onWithdraw` gets the one that is no longer allowed, which stays `unforgotten` until it is
+ * `forgotten`.
  */
 export const askVisitor = ({ onAllow, onWithdraw }: { onAllow: (id: string) => void; onWithdraw: (id: string) => void }): void => {
   const bar = document.querySelector<HTMLElement>("[data-visitor-bar]")!;
@@ -61,8 +76,10 @@ export const askVisitor = ({ onAllow, onWithdraw }: { onAllow: (id: string) => v
 
   const decline = () => {
     const held = answer();
+    const withdrawn = held && held !== NO;
+    if (withdrawn) keepUnforgotten([...unforgotten(), held]);
     remember(NO, NO_DAYS);
-    if (held && held !== NO) onWithdraw(held);
+    if (withdrawn) onWithdraw(held);
   };
   const allow = () => {
     if (allowedId()) return; // pressed again: the same answer, and the same 90 days

@@ -10,7 +10,7 @@
  * are this script's alone, so they are written in with it.
  */
 import { CAMPAIGN_SOURCES, type VisitSource } from "../data/visits";
-import { allowedId, askVisitor } from "./visitor";
+import { allowedId, askVisitor, forgotten, unforgotten } from "./visitor";
 
 // Tested on the referrer's host, which is a package name when an Android app opened the link.
 // Google is matched by its search hosts alone: Gmail, Docs and Messages carry its name too, as mail.yandex does.
@@ -39,23 +39,41 @@ const isLive = location.origin === import.meta.env.SITE;
 const { page, visitUrl } = document.body.dataset;
 const view = `${visitUrl}?${new URLSearchParams({ page: page!, source: sourceOf(document.referrer) })}`;
 
-/** A visitor's id goes in the body: an address is written down by every server it passes. */
-const send = (url: string, body?: { visitor_id: string; counted?: true }): void => {
-  if (!isLive) return;
+/**
+ * Answers the portal's status, or 0 when it could not be read. A visitor's id goes in the body: an address is written
+ * down by every server it passes.
+ */
+const send = async (url: string, body?: { visitor_id: string; counted?: true }): Promise<number> => {
+  if (!isLive) return 0;
   // Not sendBeacon: it always sends the portal's cookies and stores any it answers with.
-  fetch(url, {
+  return fetch(url, {
     method: "POST",
     credentials: "omit",
     referrerPolicy: "no-referrer",
     keepalive: true, // still sent when the visitor leaves at once
     ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { mode: "no-cors" as const }),
-  }).catch(() => {}); // the visitor loses nothing, so there is nothing to say or retry
+  }).then(
+    ({ status }) => status,
+    () => 0,
+  );
 };
+
+/**
+ * Have the portal delete what it kept under an id. A lost view costs the visitor nothing and is let go; this was
+ * promised, so it is asked for until the portal confirms it: on this page at growing intervals, and on every page after.
+ */
+const forget = async (visitor_id: string, wait = 5_000): Promise<void> => {
+  const status = await send(`${visitUrl}/forget`, { visitor_id });
+  // Nothing was ever kept for a site that isn't live, nor under what the portal says is no id (400).
+  if (!isLive || status === 204 || status === 400) forgotten(visitor_id);
+  else setTimeout(() => forget(visitor_id, wait * 2), wait);
+};
+unforgotten().forEach((visitor_id) => forget(visitor_id));
 
 askVisitor({
   // This page was counted as it opened, before anybody was asked.
   onAllow: (visitor_id) => send(view, { visitor_id, counted: true }),
-  onWithdraw: (visitor_id) => send(`${visitUrl}/forget`, { visitor_id }),
+  onWithdraw: (visitor_id) => forget(visitor_id),
 });
 
 if (isNewView) {

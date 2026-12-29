@@ -132,10 +132,14 @@ shares:
 | none yet               | none                        | the anonymous count                                  |
 | Global Privacy Control | none, or `no` after "Allow" | the anonymous count, and the visitor is never asked  |
 
-Rules the gate holds: nothing is kept before an answer, the two answers look the same, and "Privacy
-choices" in the footer opens the bar again. What the portal does with the id is written in open_ims
-`docs/architecture/visitor-journeys.md`. The bar's words, both lifetimes and the Privacy Policy
-(the portal's) say the same thing: change them together.
+A "forget" is asked for until the portal confirms it. Until then the id waits in a second cookie,
+`stocklore_forget`, which is this site's own: the page asks again after 5 seconds and then at
+growing intervals, and so does every page opened later.
+
+Rules the gate holds: nothing is kept before an answer, the two answers look the same, "Privacy
+choices" in the footer opens the bar again, and a "forget" that fails is asked for again. What the
+portal does with the id is written in open_ims `docs/architecture/visitor-journeys.md`. The bar's
+words, both lifetimes and the Privacy Policy (the portal's) say the same thing: change them together.
 
 ## SEO
 
