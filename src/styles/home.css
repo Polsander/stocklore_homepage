@@ -718,19 +718,24 @@ html.js .home .bars:not(.grown) .track b {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
-.home .made :is(.split i, li:first-child i) {
-  background: #7d9484;
+.home .split i:first-child,
+.home .split + ul li:first-child i {
+  background: #6f8777;
 }
-.home .made :is(.split i:nth-child(2), li:nth-child(2) i) {
-  background: #a3b5a7;
+.home .split i:nth-child(2),
+.home .split + ul li:nth-child(2) i {
+  background: #93a898;
 }
-.home .made :is(.split i:nth-child(3), li:nth-child(3) i) {
-  background: #c8d5c9;
+.home .split i:nth-child(3),
+.home .split + ul li:nth-child(3) i {
+  background: #b3c3b6;
 }
-.home .made :is(.split i:nth-child(4), li:nth-child(4) i) {
-  background: #dfe8df;
+.home .split i:nth-child(4),
+.home .split + ul li:nth-child(4) i {
+  background: #d0dcd1;
 }
-.home .made :is(.split i:last-child, li:last-child i) {
+.home .split i:last-child,
+.home .split + ul li:last-child i {
   background: #1c7a3e;
 }
 .home .key {
