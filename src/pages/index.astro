@@ -4,6 +4,7 @@ import BetaLine from "../components/sections/BetaLine.astro";
 import CtaBand from "../components/sections/CtaBand.astro";
 import SignupEmailForm from "../components/sections/SignupEmailForm.astro";
 import JobStory from "../components/home/JobStory.astro";
+import OffSwitch from "../components/home/OffSwitch.astro";
 import Questions from "../components/home/Questions.astro";
 import Roles from "../components/home/Roles.astro";
 import Shoebox from "../components/home/Shoebox.astro";
@@ -59,7 +60,6 @@ const CONTROL = [
   { is: "It catches what people miss.", so: "The same supplier invoice twice, or a bill for more than arrived, gets stopped." },
   { is: "Every change has a name and a date.", so: "Yours, your team’s and the assistant’s." },
   { is: "Pick your own AI.", so: "Use the provider you like, on your own account, or run it on a computer in your own office." },
-  { is: "Switch it off.", so: "One switch, for the whole business. Everything else keeps working." },
 ];
 ---
 
@@ -102,7 +102,7 @@ const CONTROL = [
 
     <section class="paper" id="work">
       <div class="wrap">
-        <h2 class="wide">One kitchen, start to finish. Nobody opened a bookkeeping program.</h2>
+        <h2 class="wide">One kitchen, start to finish.<br /> Nobody opened a bookkeeping program.</h2>
         <div class="heads" aria-hidden="true"><p>You say it</p><p>It’s done</p></div>
         <JobStory />
         <div class="key">
@@ -168,7 +168,9 @@ const CONTROL = [
       </section>
       <section>
         <h2>Text it from the truck</h2>
-        <p>No app to open. Ask what’s on tomorrow, who still owes you, or what’s left on the rack. Anything that changes your records waits for your yes.</p>
+        <p>
+          Ask what’s on tomorrow, who still owes you, or what’s left on the rack, and get a text back. Anything that changes your records waits for your yes.
+        </p>
         <TextThread />
       </section>
     </div>
@@ -178,6 +180,7 @@ const CONTROL = [
         <div>
           <h2>It does the work. You’re still the boss.</h2>
           <p class="lead">You decide how much to hand over, to whom, and when to take it back.</p>
+          <OffSwitch />
         </div>
         <ul>
           {

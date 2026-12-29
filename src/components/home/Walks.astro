@@ -52,7 +52,7 @@ const WALKS = [
 ];
 ---
 
-<div class="asker walks" data-stage data-play={WALKS[0].id} data-last="3">
+<div class="sides asker walks" data-stage data-play={WALKS[0].id} data-last="3">
   <div class="questions-list" role="group" aria-label="Pick something to be shown">
     {
       WALKS.map(({ id, asks }, i) => (
@@ -93,9 +93,9 @@ const WALKS = [
           </div>
           <div class="mail" data-from="2">
             {fields.map(([label, value], n) => (
-              <p>
+              <p data-point={n === 0 ? "2" : undefined}>
                 <span>{label}</span>
-                <b data-point={n === 0 ? "2" : undefined}>{value}</b>
+                <b>{value}</b>
               </p>
             ))}
             <div class="actions over">

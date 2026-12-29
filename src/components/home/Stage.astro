@@ -9,7 +9,7 @@
  * JavaScript off the first request reads as a finished picture.
  */
 import { SITE } from "../../data/site";
-import { amount, delivery, dollars, kinds, march, money, owing, quarter, sale } from "../../data/example";
+import { amount, delivery, dollars, entries, kinds, march, money, owing, quarter, sale, type Entry } from "../../data/example";
 
 const ASKS = [
   { id: "order", does: "Do the work", says: "Everything on the Northline order arrived." },
@@ -50,7 +50,7 @@ const CHECKS = [
       <p class="bar">Assistant</p>
       <div class="scenes">
         <div class="scene" data-scene="order">
-          <p class="you">Everything on the Northline order arrived. Here’s their bill.<span class="file">northline-bill.jpg</span></p>
+          <p class="you">Everything on the Northline order arrived. Here’s their bill.<span class="file" data-point="1">northline-bill.jpg</span></p>
           <ul class="steps">
             <li data-from="1">Read the bill</li>
             <li data-from="2">Checked it against the order: ten sheets ordered, ten billed</li>
@@ -129,7 +129,9 @@ const CHECKS = [
         <div class="table">
           <div class="quiet"><span>Item</span><span class="num">Ordered</span><span class="num">Arrived</span></div>
           <div>
-            <span>Maple ply, 3/4 in</span><span class="num">10</span><span class="num over"><i data-to="4">0</i><i data-from="4"><b>10</b></i></span>
+            <span>Maple ply, 3/4 in</span><span class="num" data-point="2">10</span><span class="num over"
+              ><i data-to="4">0</i><i data-from="4"><b>10</b></i></span
+            >
           </div>
         </div>
         <div class="tiles">
@@ -140,9 +142,15 @@ const CHECKS = [
         <div class="table books">
           <p class="empty" data-to="4">Writes itself when you approve</p>
           <div class="quiet"><span>In the books</span><span class="num">Debit</span><span class="num">Credit</span></div>
-          <div data-from="4"><span>Materials in stock</span><span class="num">{amount(delivery.net)}</span><span></span></div>
-          <div data-from="4"><span>HST to claim back</span><span class="num">{amount(delivery.tax)}</span><span></span></div>
-          <div data-from="4"><span>Owed to Northline</span><span></span><span class="num">{amount(delivery.total)}</span></div>
+          {
+            entries.delivery.map(({ account, debit, credit }: Entry) => (
+              <div data-from="4">
+                <span>{account}</span>
+                <span class="num">{debit && amount(debit)}</span>
+                <span class="num">{credit && amount(credit)}</span>
+              </div>
+            ))
+          }
         </div>
       </div>
 
@@ -157,7 +165,11 @@ const CHECKS = [
         <div class="bars" data-grow="2">
           {
             kinds.map(({ name, kept, share }, i) => (
-              <div class:list={[{ lead: i === 0 }]} title={`${name}: kept ${dollars(kept)}, ${share} cents of every dollar`}>
+              <div
+                class:list={[{ lead: i === 0 }]}
+                data-point={i === 0 ? "2" : undefined}
+                title={`${name}: kept ${dollars(kept)}, ${share} cents of every dollar`}
+              >
                 <span>{name}</span>
                 <span class="track">
                   <i style={`--w:${((kept / most) * 100).toFixed(1)}%`} />
@@ -230,7 +242,7 @@ const CHECKS = [
         <ul class="checks">
           {
             CHECKS.map(([what, value], i) => (
-              <li data-tick={i < 1 ? 1 : 2}>
+              <li data-tick={i < 1 ? 1 : 2} data-point={i < 2 ? i + 1 : undefined}>
                 <span>{what}</span>
                 <span class="num">{value}</span>
               </li>
@@ -280,7 +292,7 @@ const CHECKS = [
       target.classList.add("pointed");
       const to = target.getBoundingClientRect();
       const box = shell.getBoundingClientRect();
-      const x = Math.min(to.left - box.left + to.width * 0.6, box.width - 92);
+      const x = Math.min(to.left - box.left + to.width * (to.width > 200 ? 0.42 : 0.6), box.width - 92);
       cursor.style.transform = `translate(${x}px, ${to.top - box.top + to.height * 0.62}px)`;
     };
     const show = (step: number) => {
@@ -301,20 +313,29 @@ const CHECKS = [
       if (top >= 0 && bottom <= innerHeight) return;
       shell.scrollIntoView({ block: height > innerHeight ? "start" : "nearest", behavior: still.matches ? "auto" : "smooth" });
     };
-    const play = (name: string) => {
+    // Said aloud only to somebody who pressed something: the first play starts by itself.
+    const handOver = (asked: boolean) => {
+      const press = scenes().flatMap((scene) => all("[data-press]", scene))[0];
+      if (asked) status.textContent = `Your turn: ${press.textContent!.trim()}.`;
+    };
+    const play = (name: string, asked = false) => {
       clearTimeout(timer);
       all("[data-reject]").forEach((reject) => (reject.textContent = "Not yet"));
       playing = name;
       all("[data-scene]").forEach((scene) => (scene.hidden = scene.dataset.scene !== name));
       all("[data-ask]").forEach((ask) => ask.setAttribute("aria-pressed", String(ask.dataset.ask === name)));
       status.textContent = "";
-      if (still.matches) return show(LAST);
+      if (still.matches) {
+        show(LAST);
+        return handOver(asked);
+      }
       show(0);
       const next = (step: number) => {
         timer = window.setTimeout(
           () => {
             show(step);
             if (step < LAST) next(step + 1);
+            else handOver(asked);
           },
           step === 1 ? 900 : 1300,
         );
@@ -324,7 +345,8 @@ const CHECKS = [
 
     all("[data-ask]").forEach((ask) =>
       ask.addEventListener("click", () => {
-        play(ask.dataset.ask!);
+        seen.disconnect();
+        play(ask.dataset.ask!, true);
         reveal();
       }),
     );
@@ -336,7 +358,10 @@ const CHECKS = [
           .flatMap((scene) => all(`.it[data-from="${LAST + 1}"]`, scene))
           .map((el) => el.textContent)
           .join(" ");
-        all(`[data-ask="${playing}"]`)[0].focus({ preventScroll: true });
+        // The button is gone, so focus goes to what took its place.
+        const instead = press.closest(".over")!.querySelector<HTMLElement>(`[data-from="${LAST + 1}"]`)!;
+        instead.tabIndex = -1;
+        instead.focus({ preventScroll: true });
       }),
     );
     all("[data-reject]").forEach((reject) =>

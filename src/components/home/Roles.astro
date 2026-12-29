@@ -33,11 +33,11 @@ const ROLES = [
   {
     ROLES.map(({ title, does, says }) => (
       <li>
-        <h3>{title}</h3>
         <div>
-          <p>{does}</p>
+          <h3>{title}</h3>
           <p class="says">“{says}”</p>
         </div>
+        <p>{does}</p>
       </li>
     ))
   }

@@ -17,9 +17,10 @@ const ASKS = [
   { id: "buy", says: "What do I need to order today?" },
   { id: "report", says: "Make me a one-page report for the bank." },
 ];
+const asked = (id: string) => ASKS.find((ask) => ask.id === id)?.says;
 ---
 
-<div class="asker" data-asker>
+<div class="sides asker" data-asker>
   <div class="questions-list" role="group" aria-label="Pick a question">
     {
       ASKS.map(({ id, says }, i) => (
@@ -31,7 +32,7 @@ const ASKS = [
   </div>
 
   <div class="answers">
-    <div class="ui panel answer-card" data-answer="cash">
+    <div class="ui panel answer-card shown" data-answer="cash" data-asked={asked("cash")}>
       <p class="reply">
         No, but it gets close. The low point is <b>{dollars(cash[low].bank)}</b> the week of {cash[low].week}, right after the stone bill and wages.
       </p>
@@ -60,7 +61,7 @@ const ASKS = [
       </div>
     </div>
 
-    <div class="ui panel answer-card" data-answer="late" hidden>
+    <div class="ui panel answer-card" data-answer="late" data-asked={asked("late")}>
       <p class="reply">
         Beckett Dental, by about a month every time. I’d take a deposit on the next one. <b>Want me to put it on their quote?</b>
       </p>
@@ -80,7 +81,7 @@ const ASKS = [
       </div>
     </div>
 
-    <div class="ui panel answer-card" data-answer="buy" hidden>
+    <div class="ui panel answer-card" data-answer="buy" data-asked={asked("buy")}>
       <p class="reply">
         Hinges and maple ply. Both run out before a delivery could land if you wait. <b>Both orders are written up and waiting for your yes.</b>
       </p>
@@ -100,7 +101,7 @@ const ASKS = [
       </div>
     </div>
 
-    <div class="ui panel answer-card" data-answer="report" hidden>
+    <div class="ui panel answer-card" data-answer="report" data-asked={asked("report")}>
       <p class="reply">Here it is, from your own books. Want last year beside it, or your logo at the top? <b>Just say so.</b></p>
       <div class="sheet">
         <p class="sheet-title">Your Shop Ltd.<span>The year on one page, to December 31</span></p>
@@ -140,9 +141,9 @@ const ASKS = [
     buttons.forEach((button) =>
       button.addEventListener("click", () => {
         buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-        answers.forEach((answer) => (answer.hidden = answer.dataset.answer !== button.dataset.question));
+        answers.forEach((answer) => answer.classList.toggle("shown", answer.dataset.answer === button.dataset.question));
         // On a phone the answer is below the questions: bring it up when it is out of sight.
-        const shown = answers.find((answer) => !answer.hidden)!;
+        const shown = answers.find((answer) => answer.classList.contains("shown"))!;
         const { top, bottom, height } = shown.getBoundingClientRect();
         if (top < 0 || bottom > innerHeight)
           shown.scrollIntoView({
@@ -156,14 +157,17 @@ const ASKS = [
     const area = plot.querySelector<HTMLElement>(".area")!;
     const hair = plot.querySelector<HTMLElement>("[data-hair]")!;
     const points: { week: string; bank: number }[] = JSON.parse(plot.dataset.plot!);
-    area.addEventListener("pointermove", (event) => {
+    const read = (event: PointerEvent) => {
       const box = area.getBoundingClientRect();
       const at = Math.min(points.length - 1, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * (points.length - 1))));
       hair.hidden = false;
       hair.style.left = `${(at / (points.length - 1)) * 100}%`;
       hair.classList.toggle("flip", at > points.length / 2);
       hair.querySelector("b")!.textContent = `${points[at].week}: $${points[at].bank.toLocaleString("en-CA")}`;
-    });
-    area.addEventListener("pointerleave", () => (hair.hidden = true));
+    };
+    area.addEventListener("pointermove", read);
+    area.addEventListener("pointerdown", read);
+    // A finger lifting is not leaving: the reading stays until the next touch.
+    area.addEventListener("pointerleave", (event) => (hair.hidden = event.pointerType === "mouse"));
   });
 </script>

@@ -1,6 +1,6 @@
 ---
 /** One job, both sides: what the owner said, and everything that moved because of it. */
-import { amount, balance, delivery, entries, jobCosts, jobMargin, jobProfit, money, owing, sale, type Entry } from "../../data/example";
+import { amount, balance, entries, jobCosts, jobMargin, jobProfit, money, owing, sale, type Entry } from "../../data/example";
 
 interface Step {
   said: string;
@@ -15,14 +15,6 @@ const STEPS: Step[] = [
       ["The job is on the calendar", "Apr 21"],
     ],
     books: entries.deposit,
-  },
-  {
-    said: "The maple ply showed up. Here’s the bill.",
-    facts: [
-      ["On the rack", "18 → 28 sheets"],
-      ["You owe Northline", money(delivery.total)],
-    ],
-    books: entries.delivery,
   },
   {
     said: "The cabinets are built.",
@@ -46,6 +38,10 @@ const STEPS: Step[] = [
     books: entries.payment,
   },
 ];
+const messages = STEPS.length + 1;
+const lines = STEPS.flatMap(({ books }) => books ?? []).length;
+if (messages !== 5 || lines !== 12) throw new Error(`the tally under the story says 5 and 12, and it holds ${messages} and ${lines}`);
+
 const parts = [...jobCosts, { name: "You kept", cost: jobProfit }];
 ---
 
@@ -100,3 +96,5 @@ const parts = [...jobCosts, { name: "You kept", cost: jobProfit }];
     </div>
   </li>
 </ol>
+
+<p class="tally"><b>Five messages.</b> <b>Twelve lines in the books.</b></p>

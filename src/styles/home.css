@@ -82,6 +82,7 @@
 /* Positioned, or the hero it overlaps would take its clicks. */
 .home .stage {
   position: relative;
+  isolation: isolate;
   margin-top: -18rem;
 }
 .home .asks {
@@ -91,6 +92,8 @@
   margin-bottom: 0.75rem;
 }
 .home .asks button {
+  display: grid;
+  align-content: start;
   padding: 0.75rem 0.875rem 0.875rem;
   border: 1px solid #3d5a48;
   border-radius: 8px;
@@ -159,6 +162,7 @@
   border-radius: 7px;
   background: var(--app-card);
   font-weight: 500;
+  white-space: nowrap;
 }
 .home .ui .tool {
   display: grid;
@@ -202,6 +206,12 @@
   color: #850505;
 }
 
+/* The ring marks where the assistant points; the reader's own focus is darker. */
+.home .ui :is(button, [tabindex]):focus-visible {
+  outline: 3px solid var(--app-ink);
+  outline-offset: 2px;
+}
+
 /* Things that take each other's place share one cell, so nothing jumps. */
 .home .over {
   display: grid;
@@ -223,6 +233,22 @@ html:not(.js) .home [data-stage] :is([data-from="4"], .over > [data-to="2"], .ov
 html:not(.js) .home [data-stage] .books > div[data-from="4"] {
   display: grid;
   visibility: hidden;
+}
+html:not(.js) .home .asker {
+  grid-template-columns: minmax(0, 40rem);
+}
+html:not(.js) .home .asker > .questions-list,
+html:not(.js) .home .asker::before {
+  display: none;
+}
+html:not(.js) .home .answer-card::before {
+  content: "“" attr(data-asked) "”";
+  display: block;
+  margin-bottom: 0.75rem;
+  font: 600 1.375rem/1.2 var(--font-heading);
+}
+html.js .home .answer-card:not(.shown) {
+  display: none;
 }
 
 .home .window {
@@ -407,6 +433,13 @@ html:not(.js) .home [data-stage] .books > div[data-from="4"] {
   background: #f3f8f1;
   border-color: #cfdecd;
 }
+/* The entry writes itself in, line by line. */
+.home .books > div:not(.off):nth-of-type(3) {
+  transition-delay: 0.2s;
+}
+.home .books > div:not(.off):nth-of-type(4) {
+  transition-delay: 0.4s;
+}
 .home .books > div + div {
   border-color: #dbe7d9;
 }
@@ -577,18 +610,8 @@ html.js .home .bars:not(.grown) .track b {
   letter-spacing: -0.028em;
 }
 .home .ways .yes {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  font: 600 1.75rem/1 var(--font-heading);
-}
-.home .ways .yes span {
-  padding: 0.875rem 1.125rem;
-  border-radius: 7px;
-  background: #5358ea;
-  color: #fff;
-  font: 500 1rem/1 var(--font-app);
+  margin-top: 1rem;
+  font: 600 1.75rem/1.2 var(--font-heading);
 }
 .home .ways .lead {
   margin-top: 2.5rem;
@@ -602,8 +625,16 @@ html.js .home .bars:not(.grown) .track b {
   margin-top: 1.25rem;
 }
 .home .roles {
+  position: relative;
   margin-top: 3.25rem;
   border-bottom: 2px solid var(--foreground);
+}
+.home .roles::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: currentColor;
 }
 .home .roles li {
   display: grid;
@@ -738,29 +769,42 @@ html.js .home .bars:not(.grown) .track b {
 .home .split + ul li:last-child i {
   background: #1c7a3e;
 }
+/* Added up the way a ledger is: a double line under the total. */
+.home .tally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--foreground);
+  border-bottom: 6px double var(--foreground);
+  font: 600 clamp(1.625rem, 3vw, 2.5rem) / 1.1 var(--font-heading);
+  letter-spacing: -0.028em;
+}
+.home .tally b {
+  padding-block: 1.625rem;
+  font-weight: inherit;
+}
+.home .tally b + b {
+  padding-left: 3.5rem;
+  border-left: 2px solid var(--foreground);
+}
 .home .key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  padding: 1rem 0 1.5rem;
+  padding: 1.25rem 0 2.5rem;
   font-size: 0.9375rem;
   color: var(--muted-foreground);
-  border-top: 1px solid var(--border);
 }
 
 /* Ask it anything */
 .home .curious {
   padding-block: 6.5rem;
 }
-.home .curious .lead {
+.home .curious > .lead {
   margin-top: 1.25rem;
 }
 .home .asker {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
-  gap: 3.5rem;
   align-items: start;
   margin-top: 3rem;
 }
@@ -775,6 +819,7 @@ html.js .home .bars:not(.grown) .track b {
   text-align: left;
   font: 600 clamp(1.375rem, 2.3vw, 1.9375rem) / 1.15 var(--font-heading);
   letter-spacing: -0.02em;
+  text-wrap: balance;
   color: #4d6656;
   cursor: pointer;
 }
@@ -828,6 +873,7 @@ html.js .home .bars:not(.grown) .track b {
   border-top: 1px solid var(--app-line);
 }
 .home .plot .area {
+  touch-action: pan-y;
   position: relative;
   height: 14rem;
 }
@@ -1030,6 +1076,10 @@ html.js .home .bars:not(.grown) .track b {
   font-weight: 600;
   border-top: 2px solid var(--app-ink);
 }
+.home .trial .sum .num {
+  text-decoration: underline double;
+  text-underline-offset: 4px;
+}
 
 /* Shoebox and texting */
 .home .pair {
@@ -1161,6 +1211,78 @@ html.js .home .bars:not(.grown) .track b {
   border: 0;
 }
 
+.home .off-switch {
+  max-width: 26rem;
+  margin-top: 2.25rem;
+  padding: 0.5rem 1.25rem 0.75rem;
+}
+.home .off-switch label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+.home .off-switch label span {
+  color: var(--app-mute);
+}
+.home .off-switch label b {
+  display: block;
+  color: var(--app-ink);
+}
+.home .off-switch input {
+  flex: none;
+  appearance: none;
+  width: 3.25rem;
+  height: 1.875rem;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: #8b857a;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.home .off-switch input::before {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.home .off-switch input:checked {
+  background: var(--app);
+}
+.home .off-switch input:checked::before {
+  transform: translateX(1.375rem);
+}
+.home .off-switch input:focus-visible {
+  outline: 3px solid var(--app-ink);
+  outline-offset: 2px;
+}
+.home .off-switch .over {
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.home .off-switch .when-off {
+  align-self: center;
+  color: var(--app-mute);
+}
+.home .off-switch:has(:checked) .when-off,
+.home .off-switch:not(:has(:checked)) .when-on {
+  visibility: hidden;
+}
+.home .control .off-switch li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5625rem 0;
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  font-size: inherit;
+}
+
 /* Price and questions */
 .home .questions {
   margin-block: 6.5rem;
@@ -1224,6 +1346,11 @@ html.js .home .bars:not(.grown) .track b {
 
 /* A short heading keeps a long list company. */
 @media (min-width: 53.8125rem) {
+  .home .story h3 {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
   .home .control .sides > div,
   .home #price {
     position: sticky;
@@ -1253,13 +1380,32 @@ html.js .home .bars:not(.grown) .track b {
 
 @media (max-width: 53.75rem) {
   .home .sides,
-  .home .roles li,
-  .home .asker {
+  .home .roles li {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
-  .home .sides::before {
+  .home :is(.sides, .roles)::before {
     display: none;
+  }
+  .home .tally {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1rem;
+  }
+  .home .tally b,
+  .home .tally b + b {
+    padding: 0.125rem 0;
+    border: 0;
+  }
+  /* The dark ground follows the requests down, however tall they grow. */
+  .home .asks {
+    position: relative;
+  }
+  .home .asks::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -1.25rem -5rem;
+    background: #10271b;
   }
   .home .hero .sides {
     gap: 1.25rem;

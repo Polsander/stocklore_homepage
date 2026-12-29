@@ -4,7 +4,8 @@ import SignupEmailForm from "./SignupEmailForm.astro";
 ---
 
 <section class="deep">
-  <div class="mx-auto grid w-[min(100%-2.5rem,73.75rem)] items-end gap-8 py-16 md:grid-cols-2 md:gap-28 lg:py-24">
+  <div class="relative mx-auto grid w-[min(100%-2.5rem,73.75rem)] items-end gap-8 py-16 md:grid-cols-2 md:gap-28 lg:py-24">
+    <span class="absolute inset-y-0 left-1/2 hidden w-0.5 -translate-x-px bg-current md:block" aria-hidden="true"></span>
     <h2 class="font-heading text-5xl font-semibold leading-none sm:text-7xl">Say the word.</h2>
     <div>
       <SignupEmailForm />
