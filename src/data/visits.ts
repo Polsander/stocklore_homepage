@@ -9,5 +9,8 @@
 export const VISIT_PAGES = ["home", "features", "roadmap", "contact", "updates", "not_found"] as const;
 export type VisitPage = (typeof VISIT_PAGES)[number];
 
+/** What a link we share says of itself: `stocklore.app/?from=ad` (README › "Links to share"). */
+export const CAMPAIGN_SOURCES = ["ad", "newsletter", "qr_code"] as const;
+
 /** `own_site` is this site or the portal; `direct` means the browser named no other page. */
-export type VisitSource = "own_site" | "search" | "social" | "other_site" | "direct";
+export type VisitSource = "own_site" | "search" | "social" | "other_site" | "direct" | (typeof CAMPAIGN_SOURCES)[number];

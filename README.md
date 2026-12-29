@@ -46,7 +46,7 @@ link into `portal.stocklore.app` is one of its signed-out screens (and a "Sign i
 started" link the right one), every sign-up form is a plain `GET` to `/register` with one
 field, `email` — submitted for real against a stub, so a `+` must arrive as `%2B` — and
 `/favicon.svg` is a byte-for-byte copy of the portal's mark. Last, it opens the build at the
-live address to guard the **visit counter** (below).
+live address to guard the **visit counter** and the **permission bar** (below).
 Set `SCREENSHOT_DIR=…` to also capture review screenshots.
 
 ## Content model
@@ -102,8 +102,40 @@ visitor came from: the browser works it out from the referrer, which itself is n
 words are in `src/data/visits.ts`. The portal refuses one it doesn't know (open_ims
 `microservices/ims/shared/schemas/zod/visits.ts`), so a new word is added and deployed there first.
 
-It counts views, not people: no cookie is sent or set, and nothing is kept in the browser. A
-reload, Back or Forward is not a new view, and only `https://stocklore.app` counts.
+It counts views, not people. No cookie is ever sent. A reload, Back or Forward is not a new view,
+and only `https://stocklore.app` counts. A browser that pressed "Allow" adds its id, in the
+request's body and never in its address, which servers write down.
+
+### Links to share
+
+A link in an ad, a newsletter or a QR code should say so, because the browser usually can't:
+
+| Where it goes | Link                                     |
+| ------------- | ---------------------------------------- |
+| An ad         | `https://stocklore.app/?from=ad`         |
+| A newsletter  | `https://stocklore.app/?from=newsletter` |
+| A QR code     | `https://stocklore.app/?from=qr_code`    |
+
+It works on every page, wins over the referrer, and is counted for everybody. Any other word is
+ignored. To add one: the portal first, then `CAMPAIGN_SOURCES` in `src/data/visits.ts`.
+
+## The permission bar
+
+`VisitorBar.astro` asks each visitor once whether we may remember their visits;
+`src/scripts/visitor.ts` keeps the answer in one cookie, `stocklore_visitor`, which the portal
+shares:
+
+| Answer                 | Cookie                      | What the portal gets                                 |
+| ---------------------- | --------------------------- | ---------------------------------------------------- |
+| "Allow"                | a random id, for 90 days    | the page and kind of place, with the id              |
+| "No thanks"            | the word `no`, 180 days     | the anonymous count; after an "Allow", also "forget" |
+| none yet               | none                        | the anonymous count                                  |
+| Global Privacy Control | none, or `no` after "Allow" | the anonymous count, and the visitor is never asked  |
+
+Rules the gate holds: nothing is kept before an answer, the two answers look the same, and "Privacy
+choices" in the footer opens the bar again. What the portal does with the id is written in open_ims
+`docs/architecture/visitor-journeys.md`. The bar's words, both lifetimes and the Privacy Policy
+(the portal's) say the same thing: change them together.
 
 ## SEO
 
