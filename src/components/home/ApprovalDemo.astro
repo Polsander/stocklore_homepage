@@ -1,0 +1,72 @@
+---
+/**
+ * The assistant's approval card, for the visitor to press. A script swaps two
+ * states; nothing leaves the page. With JavaScript off the buttons are hidden
+ * and the card reads as a picture.
+ */
+---
+
+<div class="ui chat" data-approval data-state="ask">
+  <p class="sr-only" role="status" data-status></p>
+  <p class="chat-title">Assistant</p>
+  <p class="you">Everything on the Northline order arrived.</p>
+  <p class="it" data-when="ask" data-prompt>That is PO-0238. Here is what will change:</p>
+  <div class="proposal" data-when="ask">
+    <p class="kind">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"></path></svg
+      >
+      Proposed change · Cascading change · Expires in 58 min
+    </p>
+    <p class="title">Receive purchase order</p>
+    <ul>
+      <li>PO-0238 from Northline Hardwoods</li>
+      <li>Receives 10 sheets of maple ply, all that was outstanding</li>
+      <li>Maple ply on hand goes from 18 to 28</li>
+    </ul>
+    <div class="actions">
+      <button type="button" data-reject>Reject</button>
+      <button type="button" class="primary" data-approve>Approve</button>
+    </div>
+  </div>
+  <p class="done" data-when="done" hidden>Receive purchase order: Done</p>
+  <p class="it" data-when="done" hidden>Ten sheets are on the rack, 28 in all. Want me to draft the bill from it?</p>
+  <div data-when="done" hidden><button type="button" data-again>Start over</button></div>
+  <p class="sample">An example. Press a button; nothing is saved.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-approval]").forEach((demo) => {
+    const status = demo.querySelector<HTMLElement>("[data-status]")!;
+    const prompt = demo.querySelector<HTMLElement>("[data-prompt]")!;
+    const question = prompt.textContent;
+    const show = (state: "ask" | "done", says: string) => {
+      demo.dataset.state = state;
+      demo.querySelectorAll<HTMLElement>("[data-when]").forEach((el) => (el.hidden = el.dataset.when !== state));
+      status.textContent = says;
+    };
+    const on = (name: string, run: () => void) => demo.querySelector(`[data-${name}]`)?.addEventListener("click", run);
+
+    on("approve", () => {
+      show("done", "Approved. This example now shows the change as done.");
+      demo.querySelector<HTMLElement>("[data-again]")?.focus({ preventScroll: true });
+    });
+    on("reject", () => {
+      prompt.textContent = "Rejected. Nothing changed. You can still press Approve to see what it would do.";
+      status.textContent = "Rejected. Nothing changed.";
+    });
+    on("again", () => {
+      prompt.textContent = question;
+      show("ask", "Started over.");
+      demo.querySelector<HTMLElement>("[data-approve]")?.focus({ preventScroll: true });
+    });
+  });
+</script>

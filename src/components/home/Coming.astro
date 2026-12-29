@@ -1,0 +1,9 @@
+---
+/** The mark beside anything that does not work today. Renders nothing once data/capabilities.ts says it does. */
+import { isLive, type Capability } from "../../data/capabilities";
+interface Props {
+  of: Capability;
+}
+---
+
+{!isLive(Astro.props.of) && <span class="coming">Coming</span>}

@@ -22,7 +22,7 @@ export const SITE = {
   visitUrl: portalPage("/api/server/visit"),
   supportEmail: "support@stocklore.app",
   description:
-    "See and manage your whole product business — inventory, purchasing, sales, and CRA-ready invoicing in one tool for Canadian small business, with multi-level manufacturing and an AI assistant that drafts the work for your approval. Free during open beta.",
+    "Stocklore is the AI assistant that runs your back office: quotes, stock, jobs, purchasing, invoices, payments and the books. The replacement for QuickBooks and every app around it, for small businesses in Canada. Free in open beta.",
   ogImage: "/og.png",
 } as const;
 

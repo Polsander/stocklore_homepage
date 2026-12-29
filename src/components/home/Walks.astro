@@ -1,0 +1,120 @@
+---
+/**
+ * The assistant showing somebody how. Each walk is the same four beats: the
+ * right screen, the button, the form filled in, and the last press left to the
+ * person. Stage.astro's script plays it, by the same data attributes.
+ */
+import { amount, money } from "../../data/example";
+
+const WALKS = [
+  {
+    id: "receive",
+    asks: "How do I receive a delivery?",
+    page: "PO-0241",
+    about: "Grand River Hardware",
+    first: "Here’s the order. Press Receive.",
+    tool: "Receive",
+    fields: [
+      ["Soft-close hinges", "60 of 60"],
+      ["Goes to", "Shop"],
+    ],
+    press: "Receive",
+    done: "60 hinges, in stock. You just received a delivery.",
+  },
+  {
+    id: "pay",
+    asks: "A customer paid me. Where does it go?",
+    page: "INV-2116",
+    about: `Juniper Café, ${money(791)} owing`,
+    first: "On their invoice. Press Record payment.",
+    tool: "Record payment",
+    fields: [
+      ["Amount", amount(791)],
+      ["Paid by", "E-transfer"],
+    ],
+    press: "Save",
+    done: "Paid in full, and in the books. That’s the whole job.",
+  },
+  {
+    id: "count",
+    asks: "The shelf doesn’t match the computer.",
+    page: "Edge banding, white",
+    about: "14 rolls on record",
+    first: "Easy to fix. Press Adjust stock.",
+    tool: "Adjust stock",
+    fields: [
+      ["Rolls on the shelf", "11"],
+      ["Why", "Recount"],
+    ],
+    press: "Save",
+    done: "Fixed, with your name and the reason beside it.",
+  },
+];
+---
+
+<div class="sides asker walks" data-stage data-play={WALKS[0].id} data-last="3">
+  <div class="questions-list" role="group" aria-label="Pick something to be shown">
+    {
+      WALKS.map(({ id, asks }, i) => (
+        <button type="button" data-ask={id} aria-pressed={i === 0 ? "true" : "false"}>
+          “{asks}”
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="ui walk window">
+    <p class="sr-only" role="status" data-status></p>
+    {
+      WALKS.map(({ id, page, about, first, tool, fields, press, done }, i) => (
+        <div class="view" data-scene={id} hidden={i > 0}>
+          <div class="over speech">
+            <p class="it" data-to="2">
+              {first}
+            </p>
+            <p class="it" data-from="2" data-to="3">
+              I’ve filled in what I know.
+            </p>
+            <p class="it" data-from="3" data-to="4">
+              Look it over. The last press is yours.
+            </p>
+            <p class="it" data-from="4">
+              {done}
+            </p>
+          </div>
+          <div class="head">
+            <div>
+              <p class="name">{page}</p>
+              <p>{about}</p>
+            </div>
+            <span class="tool" data-point="1">
+              {tool}
+            </span>
+          </div>
+          <div class="mail" data-from="2">
+            {fields.map(([label, value], n) => (
+              <p data-point={n === 0 ? "2" : undefined}>
+                <span>{label}</span>
+                <b>{value}</b>
+              </p>
+            ))}
+            <div class="actions over">
+              <button type="button" class="go" data-press data-point="3" data-to="4">
+                {press}
+              </button>
+              <i class="pill good" data-from="4">
+                Saved
+              </i>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+    <div class="cursor" data-cursor aria-hidden="true">
+      <svg width="24" height="26" viewBox="0 0 24 26"
+        ><path d="M2 2l19 9.5-8.2 2.3L9 22z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg
+      >
+      <span data-whose>Assistant</span>
+    </div>
+  </div>
+</div>

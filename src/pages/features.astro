@@ -1,25 +1,23 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/sections/PageHero.astro";
+import BetaLine from "../components/sections/BetaLine.astro";
 import CtaBand from "../components/sections/CtaBand.astro";
-import Badge from "../components/ui/Badge.astro";
 import Card from "../components/ui/Card.astro";
 import { FEATURE_AREAS } from "../data/features";
 ---
 
 <BaseLayout
   page="features"
-  title="Features · Stocklore — Inventory & Manufacturing for Canadian SMBs"
-  description="Everything Stocklore does today — ledger-backed inventory, multi-location stock, multi-level manufacturing, quotes and sales orders, CRA-ready invoicing and an AI assistant — and what's shipping next. Every claim badged honestly."
+  title="Everything it does · Stocklore"
+  description="An assistant, quotes, jobs, stock, builds, purchasing, invoices, payments, live charts and the books, in one place."
 >
-  <PageHero
-    kicker="Features"
-    title="Everything in the loop"
-    lede="What Stocklore does today, and what's shipping next. Anything not live yet is badged — we'd rather under-promise than surprise you."
-  />
+  <PageHero title="Everything it does" lede="Ask the assistant for any of it, or do it by hand. It all lands in the same set of records.">
+    <BetaLine />
+  </PageHero>
 
-  <div class="safe-x">
-    <div class="mx-auto w-full max-w-6xl py-16">
+  <div class="mx-auto w-[min(100%-2.5rem,73.75rem)]">
+    <div class="py-16">
       <!-- Area jump-nav -->
       <nav aria-label="Feature areas" class="mb-14 flex flex-wrap gap-2">
         {
@@ -38,18 +36,15 @@ import { FEATURE_AREAS } from "../data/features";
         {
           FEATURE_AREAS.map(({ id, title, lede, items }) => (
             <section id={id} aria-labelledby={`${id}-title`} class="scroll-mt-24">
-              <p class="text-xs font-semibold uppercase tracking-widest text-brand">{title}</p>
-              <h2 id={`${id}-title`} class="mt-2 font-heading text-2xl font-bold sm:text-3xl">
-                {lede}
+              <h2 id={`${id}-title`} class="font-heading text-3xl font-semibold sm:text-4xl">
+                {title}
               </h2>
+              <p class="mt-2 text-lg text-muted-foreground">{lede}</p>
               <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map(({ title: itemTitle, blurb, status }) => (
+                {items.map(({ title: itemTitle, blurb }) => (
                   <Card class="flex flex-col gap-2">
-                    <div class="flex items-start justify-between gap-3">
-                      <h3 class="font-heading text-base font-bold">{itemTitle}</h3>
-                      <Badge status={status} class="mt-0.5" />
-                    </div>
-                    <p class="text-sm leading-relaxed text-muted-foreground">{blurb}</p>
+                    <h3 class="font-heading text-xl font-semibold">{itemTitle}</h3>
+                    <p class="text-base leading-normal text-muted-foreground">{blurb}</p>
                   </Card>
                 ))}
               </div>
@@ -59,8 +54,8 @@ import { FEATURE_AREAS } from "../data/features";
       </div>
 
       <p class="mt-16 text-sm text-muted-foreground">
-        Missing something you need? <a href="/contact" class="font-medium text-brand hover:underline">Tell us</a>
-        — beta feedback genuinely steers the <a href="/roadmap" class="font-medium text-brand hover:underline">roadmap</a>.
+        Missing something you need? <a href="/contact" class="font-medium text-brand hover:underline">Tell us</a>. What beta members ask for changes what gets
+        switched on next.
       </p>
     </div>
   </div>

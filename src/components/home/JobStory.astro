@@ -1,0 +1,100 @@
+---
+/** One job, both sides: what the owner said, and everything that moved because of it. */
+import { amount, balance, entries, jobCosts, jobMargin, jobProfit, money, owing, sale, type Entry } from "../../data/example";
+
+interface Step {
+  said: string;
+  facts: [label: string, value: string][];
+  books?: Entry[];
+}
+const STEPS: Step[] = [
+  {
+    said: "Grace said yes. She paid her deposit.",
+    facts: [
+      ["Her quote is now an order", money(sale.total)],
+      ["The job is on the calendar", "Apr 21"],
+    ],
+    books: entries.deposit,
+  },
+  {
+    said: "The cabinets are built.",
+    facts: [
+      ["Cabinets ready", "0 → 14"],
+      ["Ply left", "2 sheets, more on order"],
+    ],
+    books: entries.build,
+  },
+  {
+    said: "It’s installed. Send her the invoice.",
+    facts: [
+      ["Invoice emailed, deposit taken off", money(owing)],
+      ["Due", "in 14 days"],
+    ],
+    books: entries.invoice,
+  },
+  {
+    said: `She paid ${money(sale.paid).replace(".00", "")}.`,
+    facts: [["Grace still owes", money(balance)]],
+    books: entries.payment,
+  },
+];
+const messages = STEPS.length + 1;
+const lines = STEPS.flatMap(({ books }) => books ?? []).length;
+if (messages !== 5 || lines !== 12) throw new Error(`the tally under the story says 5 and 12, and it holds ${messages} and ${lines}`);
+
+const parts = [...jobCosts, { name: "You kept", cost: jobProfit }];
+---
+
+<ol class="story">
+  {
+    STEPS.map(({ said, facts, books }) => (
+      <li>
+        <h3>“{said}”</h3>
+        <div class="says">
+          <dl>
+            {facts.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {books && (
+            <div class="entry">
+              <p>In the books</p>
+              {books.map(({ account, debit, credit }) => (
+                <p>
+                  <span>{account}</span>
+                  <span class="num">{debit ? amount(debit) : ""}</span>
+                  <span class="num">{credit ? amount(credit) : ""}</span>
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      </li>
+    ))
+  }
+  <li class="made">
+    <h3>“Did we make money on it?”</h3>
+    <div class="says">
+      <p class="answer"><b>{money(jobProfit)}</b> You kept {jobMargin} of the job, your shop’s hours included.</p>
+      <div class="split" aria-hidden="true">
+        {parts.map(({ cost }) => <i style={`flex-grow:${cost}`} />)}
+      </div>
+      <ul>
+        {
+          parts.map(({ name, cost }) => (
+            <li>
+              <i />
+              {name}
+              <b>{money(cost)}</b>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </li>
+</ol>
+
+<p class="tally"><b>Five messages.</b> <b>Twelve lines in the books.</b></p>

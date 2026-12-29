@@ -1,5 +1,9 @@
 # Stocklore Homepage Redesign — Implementation Plan
 
+> **Superseded in part (December 2026).** The look, the homepage and its copy described below were
+> replaced by the "Both sides" homepage; the README describes what is there now. The SEO strategy and
+> the validation gate still apply.
+
 > **Status:** Approved + implemented (2026-07-14). **Post-review amendment (same day):** per
 > user feedback, the "building in the open / shipping cadence" narrative was reduced from a
 > recurring theme to a **single Drizzle-style "New in Stocklore" slide** on the landing page

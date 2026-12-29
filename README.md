@@ -1,10 +1,10 @@
 # Stocklore Homepage
 
 The marketing site for [stocklore.app](https://stocklore.app) — the entry point to the
-Stocklore portal (`portal.stocklore.app`). Static-first Astro 5 on Netlify, on a **standalone
-pastel/cream palette** (the periwinkle brand family lifted into summate.io-style pastels —
-deliberately divergent from the app's tokens), Rubik + Bricolage Grotesque, **light-only**.
-Pastel fills always pair with WCAG-AA-verified ink tokens (see `src/styles/global.css`).
+Stocklore portal (`portal.stocklore.app`). Static-first Astro 5 on Netlify, light-only, in
+the app's own colours: warm paper, warm ink and one indigo. Source Serif 4 headings over Public
+Sans, with Rubik only inside pictures of the app. The homepage keeps one centre rule: what the owner says on the
+left, what gets done on the right.
 
 > Design & content decisions, SEO strategy, and the validation gates are documented in
 > [`docs/REDESIGN_PLAN.md`](./docs/REDESIGN_PLAN.md).
@@ -15,9 +15,9 @@ Pastel fills always pair with WCAG-AA-verified ink tokens (see `src/styles/globa
   route (`src/pages/api/email.ts`, email capture → Google Sheets) opts out via
   `prerender = false` and deploys as a Netlify function through `@astrojs/netlify`.
 - **Tailwind CSS 4** (`@tailwindcss/vite`) — tokens live in `src/styles/global.css` as CSS
-  custom properties (mirrored 1:1 from the app), bridged into utilities via `@theme inline`.
-- **Fonts** — `@fontsource-variable/rubik` (body) + `@fontsource-variable/bricolage-grotesque`
-  (headings), matching the app.
+  custom properties, bridged into utilities via `@theme inline`.
+- **Fonts** — `@fontsource-variable/source-serif-4` (headings), `public-sans` (text), `rubik`
+  (pictures of the app only).
 
 ## Commands
 
@@ -51,16 +51,19 @@ Set `SCREENSHOT_DIR=…` to also capture review screenshots.
 
 ## Content model
 
-| File                   | Drives                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/data/site.ts`     | Site-wide constants (every portal URL — see _The portal hand-off_ — support email, default meta)                                                                                                                   |
-| `src/data/roadmap.ts`  | The **building-in-the-open** roadmap — landing teaser + `/roadmap`. Shipping a feature = add/flip one entry and push; statuses are `shipped` / `in-progress` / `planned` / `vision` and render with honest badges. |
-| `src/data/features.ts` | `/features` page — every item badged `live` / `in-progress` / `planned`                                                                                                                                            |
-| `src/data/visits.ts`   | The words the visit counter sends — see _The visit counter_                                                                                                                                                        |
-| `src/data/faq.ts`      | FAQ accordions + `FAQPage` JSON-LD                                                                                                                                                                                 |
+| File                   | Drives                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `src/data/roadmap.ts`  | **What is on today.** The status of everything the site describes; `/roadmap` renders it                              |
+| `src/data/features.ts` | `/features`: the whole product, area by area, with no status                                                          |
+| `src/data/example.ts`  | The made-up company in the homepage's pictures. Totals are computed, and the build stops if its books do not balance. |
+| `src/data/site.ts`     | Site-wide constants (every portal URL — see _The portal hand-off_ — support email, default meta)                      |
+| `src/data/visits.ts`   | The words the visit counter sends — see _The visit counter_                                                           |
+| `src/data/faq.ts`      | FAQ accordions + `FAQPage` JSON-LD                                                                                    |
 
-**Honesty rule:** `shipped`/`live` means in production today. Everything else keeps its badge —
-never present unshipped features (including AI) as live.
+**The beta line.** The homepage and `/features` describe the whole product and put no mark on each
+feature. `BetaLine.astro` sits under every sign-up box and links to `/roadmap`, which says what is on
+and what is being switched on. So everything those pages describe has an entry in `roadmap.ts`, and the
+line stays until every entry is `shipped`.
 
 ## The portal hand-off
 
@@ -76,7 +79,7 @@ call to action hands the visitor to one of them. The URLs are a fixed contract, 
 | `termsUrl`       | `/terms` — the canonical Terms of Service; linked, never copied here           |
 | `privacyUrl`     | `/privacy` — the canonical Privacy Policy; linked, never copied here           |
 
-The email-first sign-up box (`SignupEmailForm.astro`, in the hero and the CTA band) is a
+The email-first sign-up box (`SignupEmailForm.astro`, at the top and the end of the homepage and in the CTA band) is a
 native `<form method="get">` to `registerUrl` with one field, `email`, so the browser does
 the URL-encoding and it works with JavaScript off. Script must never block or rewrite its
 submit; anything that builds the link itself goes through `registerUrlFor`, never string

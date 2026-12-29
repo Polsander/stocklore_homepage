@@ -1,14 +1,10 @@
 /**
- * The "building in the open" roadmap — the single source for the landing
- * teaser and the /roadmap page.
+ * Where the beta stands: the one place that says whether a thing is on. The
+ * homepage and /features describe the whole product without marks, and send
+ * people here (BetaLine.astro), so this list has to cover everything they say.
  *
- * Curated by hand from open_ims: what is on main (docs/architecture/*, the
- * contracts) and what is planned (docs/roadmap/MASTER_PLAN.md,
- * docs/roadmap/final-refactor/*). Shipping a feature = add/flip one entry here
- * and push — Netlify rebuilds the site.
- *
- * Honesty rule: `shipped` requires the feature to be live in production.
- * Anything else carries its real status and renders with a visible badge.
+ * `shipped` means on in production today. When something is switched on, change
+ * its entry to `shipped` with its month and push; Netlify rebuilds the site.
  */
 
 export type RoadmapStatus = "shipped" | "in-progress" | "planned" | "vision";
@@ -27,6 +23,31 @@ export interface RoadmapItem {
 
 export const ROADMAP: RoadmapItem[] = [
   // ── Shipped ────────────────────────────────────────────────────────────────
+  {
+    id: "bills-payments-credits",
+    title: "Bills, payments and credits",
+    blurb:
+      "Record supplier bills and check them against what arrived, take deposits and payments, split one payment across several invoices, and correct a mistake with a credit note.",
+    status: "shipped",
+    area: "purchasing",
+    date: "2026-12",
+  },
+  {
+    id: "team-roles",
+    title: "Set each person’s role in the app",
+    blurb: "An administrator can change a teammate between view, edit and admin from their page.",
+    status: "shipped",
+    area: "platform",
+    date: "2026-12",
+  },
+  {
+    id: "assistant-files-out",
+    title: "Files from the assistant",
+    blurb: "Ask for a spreadsheet or a PDF and the assistant generates it for you to download.",
+    status: "shipped",
+    area: "ai",
+    date: "2026-10",
+  },
   {
     id: "assistant-web-dashboards",
     title: "The assistant searches the web and builds dashboards",
@@ -90,7 +111,8 @@ export const ROADMAP: RoadmapItem[] = [
   {
     id: "document-links",
     title: "Linked documents",
-    blurb: "Link any document to any other and see the related ones on every record; copy a document, or restore a deleted one as a new draft.",
+    blurb:
+      "Link quotes, orders, bills and invoices to each other and see the related ones on every record; copy a document, or restore a deleted one as a new draft.",
     status: "shipped",
     area: "platform",
     date: "2026-09",
@@ -107,7 +129,7 @@ export const ROADMAP: RoadmapItem[] = [
     id: "spreadsheet-import",
     title: "Spreadsheet import for 18 kinds of data",
     blurb:
-      "Products, contacts, opening stock, BOMs, invoices, orders and more, through a staging grid that checks every row before it lands — plus a one-click export of your whole workspace.",
+      "Products, contacts, opening stock, BOMs, invoices, orders and more, through a staging grid that checks every row before it lands — plus an export of your records to Excel.",
     status: "shipped",
     area: "platform",
     date: "2026-08",
@@ -224,57 +246,175 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     id: "competitive-study",
-    title: "Mapped the entire competitive field",
-    blurb:
-      "We scored Stocklore against 27 competitors across a 106-feature taxonomy — and published the verdicts into our own roadmap. What you see below is what that research said to build.",
+    title: "Studied what else is out there",
+    blurb: "We compared Stocklore with 27 other products, feature by feature, and used what we learned to decide what to build.",
     status: "shipped",
     area: "platform",
     date: "2026-06",
   },
 
-  // ── Now building ──────────────────────────────────────────────────────────
+  // ── Being switched on: everything the site describes that is not on yet ────
   {
     id: "bookkeeping",
-    title: "Bookkeeping, built in",
+    title: "The books",
     blurb:
-      "Books your accountant can file from, in stages: tax codes that carry GST and PST as separate components first, then bills, payments and credit notes, a chart of accounts, and month-end — profit & loss, balance sheet, general ledger and a GST/HST return worksheet.",
+      "The chart of accounts and the journal that orders, bills, jobs and payments write by themselves. Tax codes, bills, payments, credits and the GST/HST worksheet are on today.",
     status: "in-progress",
     area: "platform",
   },
   {
-    id: "assistant-files-out",
-    title: "Files from the assistant",
-    blurb: "Ask for a spreadsheet or a PDF and the assistant generates it for you to download.",
-    status: "in-progress",
-    area: "ai",
+    id: "bank-month-end",
+    title: "The bank and month-end",
+    blurb: "Match the bank, close the month, and get profit and loss, a balance sheet, cash flow and a general ledger.",
+    status: "planned",
+    area: "platform",
   },
-
-  // ── Up next ───────────────────────────────────────────────────────────────
   {
-    id: "assistant-files-in",
-    title: "Files into the chat",
-    blurb: "Attach a spreadsheet, PDF or photo to a message and the assistant works from it.",
+    id: "year-end",
+    title: "Year-end folder",
+    blurb: "The closing entry, a trial balance with GIFI codes and the notes pack for your accountant.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "jobs",
+    title: "Jobs, the calendar and the crew",
+    blurb:
+      "A page for each job, visits and a crew calendar, hours, photos, sign-off, work orders, approved changes, stage billing and holdbacks, and a warning when the parts won’t arrive in time.",
+    status: "in-progress",
+    area: "sales",
+  },
+  {
+    id: "job-profit",
+    title: "Profit by job and by kind of work",
+    blurb: "What each job really made, from materials, hours and subcontractors, freight and duty included.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "customer-link",
+    title: "Approve, sign and pay online",
+    blurb: "One link where a customer approves a quote, signs it and pays the deposit or the invoice.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "texting",
+    title: "Text the assistant",
+    blurb: "Questions answered by text message. Changes wait for your approval in the app.",
     status: "planned",
     area: "ai",
   },
   {
+    id: "assistant-files-in",
+    title: "Files in the chat, and by email",
+    blurb: "Attach a spreadsheet, PDF or photo to a message, or forward an email, and the assistant works from it.",
+    status: "in-progress",
+    area: "ai",
+  },
+  {
     id: "migration-kits",
-    title: "Move in from QuickBooks, Sage 50 or inFlow",
-    blurb: "Migration kits that bring your existing records across, starting with QuickBooks Online.",
+    title: "Bring over your old books",
+    blurb:
+      "Your old bookkeeping file, and everything else in the shoebox, read and filed in one go. Spreadsheets, PDFs and photos can be imported today, and you check each one before it is saved.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "ai-choice",
+    title: "Your choice of AI",
+    blurb: "Pick a provider, bring your own key, or run a model on your own computer. We choose the provider today.",
+    status: "planned",
+    area: "ai",
+  },
+  {
+    id: "forecast",
+    title: "Forecasts from what’s booked",
+    blurb: "A thirteen-week cash forecast that counts jobs and bills not yet due. A 90-day forecast is on the finance dashboard today.",
     status: "planned",
     area: "platform",
   },
   {
     id: "costing",
-    title: "Moving-average costing & landed cost",
-    blurb: "Inventory valued at what you actually paid, freight and duties included — straight from the ledger's cost history.",
+    title: "What your stock really cost",
+    blurb: "Stock valued at what you paid, freight and duty included.",
     status: "planned",
     area: "inventory",
   },
   {
-    id: "team-roles",
-    title: "Choose each teammate's role",
-    blurb: "Set a member to admin, edit or view from the app. The roles are already enforced on every route; this adds the switch.",
+    id: "scan-lots",
+    title: "Scanning, lots and serial numbers",
+    blurb: "Scan with a phone’s camera, and trace a batch back to its delivery.",
+    status: "planned",
+    area: "inventory",
+  },
+  {
+    id: "web-store",
+    title: "Shopify",
+    blurb: "Orders in, stock and tracking out.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "currencies",
+    title: "Other currencies",
+    blurb: "Buy and sell in another currency, with exchange differences.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "slips-thresholds",
+    title: "Slips and GST thresholds",
+    blurb: "T4A and T5018 slips, and a warning before you cross the $30,000 line where you have to register.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "tax-relief",
+    title: "First Nations tax relief",
+    blurb: "The point-of-sale relief worked out on the line, with the proof kept beside it.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "lender-package",
+    title: "A package for the bank, and a file for your accountant",
+    blurb: "What a lender asks for, and the period’s entries as a journal file for other bookkeeping software.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "customer-papers",
+    title: "Price lists, statements and papers in French",
+    blurb: "A price for each kind of customer, a statement of everything one owes, and documents in either language.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "labels-tracking",
+    title: "Shipping labels and tracking",
+    blurb: "Buy and print the label, with the tracking number on the order.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "reorder-counts",
+    title: "One-press reorder and phone counts",
+    blurb: "A purchase order for each supplier for what’s short, and stock counts from a phone. Ask the assistant for the orders today.",
+    status: "planned",
+    area: "inventory",
+  },
+  {
+    id: "morning-email",
+    title: "A morning email",
+    blurb: "What needs you today. The same alerts are in the app now.",
+    status: "planned",
+    area: "ai",
+  },
+  {
+    id: "stock-room-role",
+    title: "A role for the stock room",
+    blurb: "See and count the stock without seeing the prices. Look, edit and admin roles are on today.",
     status: "planned",
     area: "platform",
   },
@@ -289,24 +429,10 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     id: "accounting-sync",
-    title: "QuickBooks & Xero sync",
-    blurb: "Stocklore is building its own books first, with a period-journal export for QuickBooks Online planned; a live two-way sync is further out.",
+    title: "A live sync with other bookkeeping software",
+    blurb: "Stocklore keeps its own books, so this is for businesses whose accountant insists. An export of each period’s entries comes first.",
     status: "vision",
     area: "platform",
-  },
-  {
-    id: "barcode-scanning",
-    title: "Barcode scanning & label printing",
-    blurb: "Products already store barcodes and search finds them; scan-to-add and label printing come later.",
-    status: "vision",
-    area: "inventory",
-  },
-  {
-    id: "lot-serial",
-    title: "Lot & serial tracking",
-    blurb: "Full traceability for batch- and serial-numbered goods.",
-    status: "vision",
-    area: "inventory",
   },
   {
     id: "mobile-app",
@@ -319,8 +445,7 @@ export const ROADMAP: RoadmapItem[] = [
 
 /* Convenience slices */
 export const shipped = ROADMAP.filter((i) => i.status === "shipped");
-export const inProgress = ROADMAP.filter((i) => i.status === "in-progress");
-export const planned = ROADMAP.filter((i) => i.status === "planned");
+export const switchingOn = ROADMAP.filter((i) => i.status === "in-progress" || i.status === "planned");
 export const vision = ROADMAP.filter((i) => i.status === "vision");
 
 /** Shipped items grouped by month, newest first. */
@@ -340,3 +465,16 @@ export const formatMonth = (yyyyMm: string): string => {
     year: "numeric",
   });
 };
+
+/** The top of /roadmap: what an account can do today, in one breath. The entries above are the detail. */
+export const ON_TODAY = [
+  "The assistant: answers, live charts, spreadsheets and PDFs, and changes you approve",
+  "Quotes, orders, shipping and invoices, emailed as PDFs",
+  "Purchase orders, receiving, and bills checked against what arrived",
+  "Stock in more than one place, transfers, and low-stock alerts",
+  "Recipes and build orders",
+  "Payments, deposits, refunds and credit notes",
+  "GST, HST, PST and QST on every line, and the GST/HST worksheet",
+  "Spreadsheets, PDFs and photos in; Excel out",
+  "Ready-made dashboards, roles for your team, and a demo company",
+];

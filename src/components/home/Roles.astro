@@ -1,0 +1,44 @@
+---
+/** The assistant, described the way an owner would hire for it. */
+const ROLES = [
+  {
+    title: "Your bookkeeper",
+    does: "Writes up every sale, bill and payment the moment it happens. Checks the bank, tracks the sales tax, and gets the month ready to close.",
+    says: "Is March ready to close?",
+  },
+  {
+    title: "Your operations manager",
+    does: "Watches the stock, books the jobs, writes up the order for what’s short, and tells you the day a delivery doesn’t show.",
+    says: "Do we have the parts for Tuesday?",
+  },
+  {
+    title: "Your analyst",
+    does: "Turns a question into a live chart, a custom report or a spreadsheet while you’re still on the phone.",
+    says: "Which customers are worth keeping?",
+  },
+  {
+    title: "Your collections desk",
+    does: "Sends the invoice, takes the payment, and writes the polite reminder you keep putting off.",
+    says: "Chase everyone over thirty days.",
+  },
+  {
+    title: "Your trainer",
+    does: "Shows anyone on your team how it’s done, on their own screen, one step at a time.",
+    says: "How do I receive a delivery?",
+  },
+];
+---
+
+<ul class="roles">
+  {
+    ROLES.map(({ title, does, says }) => (
+      <li>
+        <div>
+          <h3>{title}</h3>
+          <p class="says">“{says}”</p>
+        </div>
+        <p>{does}</p>
+      </li>
+    ))
+  }
+</ul>

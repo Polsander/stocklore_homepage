@@ -1,0 +1,24 @@
+---
+/** The switch for the whole business. It works here too, with no script: flip it and only the assistant goes. */
+---
+
+<div class="ui panel off-switch">
+  <label>
+    <span><b>The assistant</b>One switch, for the whole business</span>
+    <input type="checkbox" role="switch" checked />
+  </label>
+  <div class="over">
+    <p class="it when-on">Beckett Dental is 34 days late. Want me to write the reminder?</p>
+    <p class="when-off">Off, for everyone.</p>
+  </div>
+  <ul>
+    {
+      ["Quotes and invoices", "Stock and purchasing", "Your books"].map((name) => (
+        <li>
+          {name}
+          <i class="pill good">still working</i>
+        </li>
+      ))
+    }
+  </ul>
+</div>

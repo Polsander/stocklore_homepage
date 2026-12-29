@@ -1,0 +1,27 @@
+---
+import { amount, money, quarter } from "../../data/example";
+---
+
+<div
+  class="ui panel worksheet"
+  role="img"
+  aria-label={`Example GST/HST worksheet: tax charged on sales, less tax paid, leaves ${money(quarter.owed)} owing for the quarter`}
+>
+  <div class="top"><b>GST/HST return worksheet</b><span>{quarter.label}</span></div>
+  <div class="row"><i>101</i><span>Sales and other revenue</span><span class="num">{amount(quarter.sales)}</span></div>
+  <div class="row"><i>103</i><span>HST you charged</span><span class="num">{amount(quarter.collected)}</span></div>
+  <div class="docs">
+    {
+      quarter.documents.map(({ ref, who, tax }) => (
+        <div>
+          <em>{ref}</em>
+          <span>{who}</span>
+          <span class="num">{amount(tax)}</span>
+        </div>
+      ))
+    }
+    <div><em></em><span>and {quarter.others.count} more</span><span class="num">{amount(quarter.others.tax)}</span></div>
+  </div>
+  <div class="row"><i>106</i><span>HST you paid, claimed back</span><span class="num">{amount(quarter.paid)}</span></div>
+  <div class="row sum"><i>109</i><span>What you owe</span><span class="num">{amount(quarter.owed)}</span></div>
+</div>
