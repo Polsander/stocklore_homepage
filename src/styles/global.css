@@ -53,6 +53,7 @@
   /* The button fill and the ink on it. */
   --primary-strong: #12261b;
   --primary-foreground: #ffffff;
+  --primary-hover: #000000;
   /* Links and small accents set as text. */
   --brand-text: #1c5f3e;
   --secondary: #cfe0ce;
@@ -80,6 +81,25 @@
   --badge-planned-fg: #e6f0e4;
   --badge-vision-bg: #e4e6e2;
   --badge-vision-fg: #3f4a43;
+}
+
+/* The dark green sections: the same tokens, inverted, so everything built on
+   them (buttons, links, focus rings) follows. An input stays white paper. */
+.deep {
+  --background: #10271b;
+  --foreground: #eaf4e8;
+  --primary-strong: #eaf4e8;
+  --primary-foreground: #12261b;
+  --primary-hover: #ffffff;
+  --muted-foreground: #a9c2ae;
+  --border: #3d5a48;
+  --ring: #eaf4e8;
+  background: var(--background);
+  color: var(--foreground);
+}
+.deep input {
+  --foreground: #12261b;
+  --muted-foreground: #3f5548;
 }
 
 /* Theme-aware shadow utilities (runtime vars can't live in @theme) */

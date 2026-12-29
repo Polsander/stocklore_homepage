@@ -1,0 +1,16 @@
+---
+/**
+ * The one line that says what the beta is. It sits under every sign-up box, so
+ * the pages can describe the whole product without a mark on each feature.
+ * /roadmap is where each feature's status is kept.
+ */
+interface Props {
+  class?: string;
+}
+---
+
+<p class:list={["mt-3 text-[0.9375rem]", Astro.props.class]}>
+  Free in open beta, no card. Some of what you see here is still being switched on: <a href="/roadmap" class="underline underline-offset-3 hover:no-underline"
+    >see what’s on today</a
+  >.
+</p>

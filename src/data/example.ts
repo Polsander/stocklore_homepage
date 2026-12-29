@@ -4,20 +4,70 @@
  * another, and the build stops if the books do not balance.
  */
 const cents = (n: number) => Math.round(n * 100) / 100;
+const must = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`example.ts: ${what}`);
+};
 export const amount = (n: number) => n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const money = (n: number) => `$${amount(n)}`;
+export const dollars = (n: number) => `$${n.toLocaleString("en-CA", { maximumFractionDigits: 0 })}`;
 
 const HST = 0.13;
 
+/* ── One kitchen, from the deposit to the profit ─────────────────────────── */
 const net = 14 * 640 + 42 * 95 + 2450;
 const tax = cents(net * HST);
-export const sale = { invoice: "INV-2118", customer: "Grace Okafor", tax, total: cents(net + tax), deposit: 5000, paid: 6000 };
+export const sale = { invoice: "INV-2118", customer: "Grace Okafor", net, tax, total: cents(net + tax), deposit: 5000, paid: 6000 };
 export const owing = cents(sale.total - sale.deposit);
 export const balance = cents(owing - sale.paid);
 
-const bill = 10 * 88;
-export const delivery = { net: bill, tax: cents(bill * HST), total: cents(bill * (1 + HST)) };
+const plyNet = 10 * 88;
+export const delivery = { net: plyNet, tax: cents(plyNet * HST), total: cents(plyNet * (1 + HST)) };
 
+export const jobCosts = [
+  { name: "Wood and hardware", cost: 4180 },
+  { name: "Stone", cost: 2310 },
+  { name: "Install", cost: 1400 },
+];
+const jobCost = jobCosts.reduce((total, { cost }) => total + cost, 0);
+export const jobProfit = cents(sale.net - jobCost);
+export const jobMargin = `${((jobProfit / sale.net) * 100).toFixed(1)}%`;
+
+export interface Entry {
+  account: string;
+  debit?: number;
+  credit?: number;
+}
+/** What each step of the job writes in the books. Every one has to balance. */
+export const entries = {
+  deposit: [
+    { account: "Bank", debit: sale.deposit },
+    { account: "Customer deposits", credit: sale.deposit },
+  ],
+  delivery: [
+    { account: "Stock", debit: delivery.net },
+    { account: "HST to claim back", debit: delivery.tax },
+    { account: "Owed to Northline", credit: delivery.total },
+  ],
+  build: [
+    { account: "Finished cabinets", debit: jobCosts[0].cost },
+    { account: "Materials", credit: jobCosts[0].cost },
+  ],
+  invoice: [
+    { account: "Owed by Grace", debit: owing },
+    { account: "Deposit used", debit: sale.deposit },
+    { account: "Sales", credit: sale.net },
+    { account: "HST to send in", credit: sale.tax },
+  ],
+  payment: [
+    { account: "Bank", debit: sale.paid },
+    { account: "Owed by Grace", credit: sale.paid },
+  ],
+} satisfies Record<string, Entry[]>;
+
+const side = (rows: Entry[], key: "debit" | "credit") => cents(rows.reduce((total, row) => total + (row[key] ?? 0), 0));
+for (const [name, rows] of Object.entries(entries)) must(side(rows, "debit") === side(rows, "credit"), `the ${name} entry does not balance`);
+
+/* ── The quarter and the month ───────────────────────────────────────────── */
 const beckettTax = cents(4300 * HST);
 const collected = cents(148600 * HST);
 export const quarter = {
@@ -33,6 +83,10 @@ export const quarter = {
   owed: cents(collected - 9046.2),
 };
 
+export const march = { sales: 52140, jobs: 27880, running: 17310, profit: 6950 };
+must(march.sales - march.jobs - march.running === march.profit, "March's profit does not add up");
+
+/* ── The year, account by account ────────────────────────────────────────── */
 interface Account {
   gifi: string;
   name: string;
@@ -65,6 +119,51 @@ export const accounts: Account[] = [
   { gifi: "8670", name: "Amortization", debit: 9200 },
   { gifi: "8710", name: "Loan interest", debit: 2640 },
 ];
-const sum = (side: "debit" | "credit") => cents(accounts.reduce((total, a) => total + (a[side] ?? 0), 0));
+const sum = (key: "debit" | "credit") => cents(accounts.reduce((total, a) => total + (a[key] ?? 0), 0));
 export const trialTotal = sum("debit");
-if (trialTotal !== sum("credit")) throw new Error("example.ts: the sample trial balance does not balance");
+must(trialTotal === sum("credit"), "the sample trial balance does not balance");
+
+/* ── Questions, and the charts they come back as ─────────────────────────── */
+const booked = (name: string, key: "debit" | "credit") => accounts.find((a) => a.name === name)?.[key] ?? 0;
+
+export const kinds = [
+  { name: "Kitchens", sales: 264300, cost: 148200 },
+  { name: "Built-ins", sales: 128900, cost: 52400 },
+  { name: "Commercial", sales: 121480, cost: 78310 },
+  { name: "Vanities", sales: 71600, cost: 35900 },
+  { name: "Repairs", sales: 26200, cost: 11500 },
+].map((k) => ({ ...k, kept: k.sales - k.cost, share: Math.round(((k.sales - k.cost) / k.sales) * 100) }));
+must(kinds.reduce((t, k) => t + k.sales, 0) === booked("Sales", "credit"), "sales by kind of work do not match the year");
+must(kinds.reduce((t, k) => t + k.cost, 0) === booked("Materials", "debit") + booked("Subcontractors", "debit"), "costs by kind of work do not match the year");
+
+/** Money in the bank, week by week, thirteen weeks out. */
+const WEEKS: [week: string, bank: number][] = [
+  ["Apr 6", 46200],
+  ["Apr 13", 41800],
+  ["Apr 20", 44900],
+  ["Apr 27", 30500],
+  ["May 4", 11900],
+  ["May 11", 18400],
+  ["May 18", 27300],
+  ["May 25", 24100],
+  ["Jun 1", 33800],
+  ["Jun 8", 39600],
+  ["Jun 15", 35200],
+  ["Jun 22", 44700],
+  ["Jun 29", 52300],
+];
+export const cash = WEEKS.map(([week, bank]) => ({ week, bank }));
+
+export const lateBy = [
+  { name: "Beckett Dental", days: 31 },
+  { name: "Rosa Marchetti", days: 14 },
+  { name: "Lakeview Property", days: 6 },
+  { name: "Juniper Café", days: 2 },
+];
+
+export const daysLeft = [
+  { name: "Soft-close hinges", days: 4, short: true },
+  { name: "Maple ply, 3/4 in", days: 5, short: true },
+  { name: "Drawer slides, 21 in", days: 19, short: false },
+  { name: "Quartz, white", days: 33, short: false },
+];

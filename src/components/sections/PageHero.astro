@@ -1,5 +1,5 @@
 ---
-/** Inner-page header: title and lede. */
+/** Inner-page header: title and lede, then whatever is passed inside it. */
 interface Props {
   title: string;
   lede?: string;
@@ -11,5 +11,6 @@ const { title, lede } = Astro.props;
   <div class="mx-auto w-[min(100%-2.5rem,73.75rem)] pb-12 pt-10 sm:pb-16 sm:pt-14">
     <h1 class="max-w-4xl font-heading text-5xl font-semibold leading-none sm:text-7xl">{title}</h1>
     {lede && <p class="mt-6 max-w-2xl text-xl">{lede}</p>}
+    <slot />
   </div>
 </section>

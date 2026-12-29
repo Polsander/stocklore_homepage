@@ -1,102 +1,102 @@
 ---
-/** One job, both sides: what the owner did, and what the records say after it. */
-import Coming from "./Coming.astro";
-import type { Capability } from "../../data/capabilities";
-import { balance, delivery, money, owing, sale } from "../../data/example";
+/** One job, both sides: what the owner said, and everything that moved because of it. */
+import { amount, balance, delivery, entries, jobCosts, jobMargin, jobProfit, money, owing, sale, type Entry } from "../../data/example";
 
 interface Step {
-  did: string;
-  note: string;
+  said: string;
   facts: [label: string, value: string][];
-  /** The line that is not built yet, and the capability that switches its mark off. */
-  later: { text: string; of: Capability };
+  books?: Entry[];
 }
 const STEPS: Step[] = [
   {
-    did: "Grace says yes to the kitchen",
-    note: "You turn the quote into an order and record her deposit.",
+    said: "Grace said yes. She paid her deposit.",
     facts: [
-      ["Order total, with HST", money(sale.total)],
-      ["Deposit you are holding", money(sale.deposit)],
+      ["Her quote is now an order", money(sale.total)],
+      ["The job is on the calendar", "Apr 21"],
     ],
-    later: { text: "In the ledger: bank up, deposits up", of: "ledger" },
+    books: entries.deposit,
   },
   {
-    did: "The maple ply shows up",
-    note: "You count ten sheets off the truck, receive the order, and turn it into the bill.",
+    said: "The maple ply showed up.",
     facts: [
-      ["Ply on the rack", "18 → 28 sheets"],
+      ["On the rack", "18 → 28 sheets"],
       ["You owe Northline", money(delivery.total)],
-      ["HST you can claim", money(delivery.tax)],
     ],
-    later: { text: "In the ledger: stock up, payables up", of: "ledger" },
+    books: entries.delivery,
   },
   {
-    did: "Fourteen cabinets get built",
-    note: "Parts come off the shelf by the recipe.",
+    said: "The cabinets are built.",
     facts: [
-      ["Ply on the rack", "28 → 2 sheets"],
       ["Cabinets ready", "0 → 14"],
+      ["Ply left", "2 sheets, more on order"],
     ],
-    later: { text: "In the ledger: parts become goods", of: "ledger" },
+    books: entries.build,
   },
   {
-    did: "You install it and send the invoice",
-    note: "Ship it, and the invoice is made from the order. Apply the deposit.",
+    said: "It’s installed. Send her the invoice.",
     facts: [
-      ["Grace owes you", money(owing)],
-      ["HST you charged", money(sale.tax)],
+      ["Invoice emailed, deposit taken off", money(owing)],
+      ["Due", "in 14 days"],
     ],
-    later: { text: "In the ledger: sales up, cost out", of: "ledger" },
+    books: entries.invoice,
   },
   {
-    did: `She pays ${money(sale.paid)}`,
-    note: "You record it against the invoice.",
-    facts: [
-      ["Still owed", money(balance)],
-      ["Due", "in 10 days"],
-    ],
-    later: { text: "In the ledger: bank up, receivables down", of: "ledger" },
-  },
-  {
-    did: "Did you make money on it?",
-    note: "What the job brought in, less what it cost.",
-    facts: [],
-    later: { text: "What each job really made, and where it went", of: "jobProfit" },
+    said: `She paid ${money(sale.paid).replace(".00", "")}.`,
+    facts: [["Grace still owes", money(balance)]],
+    books: entries.payment,
   },
 ];
+const parts = [...jobCosts, { name: "You kept", cost: jobProfit }];
 ---
 
-<section class="job" aria-label="One job, both sides">
-  <div class="wrap">
-    <div class="heads">
-      <h2>What you did</h2>
-      <h2>What your records say</h2>
-    </div>
-    <ol>
-      {
-        STEPS.map(({ did, note, facts, later }) => (
-          <li>
-            <div class="did">
-              <h3>{did}</h3>
-              <p>{note}</p>
-            </div>
-            <div class="says">
-              {facts.map(([label, value]) => (
-                <div>
-                  <span>{label}</span>
-                  <b>{value}</b>
-                </div>
-              ))}
-              <div class="later">
-                <span>{later.text}</span>
-                <Coming of={later.of} />
+<ol class="story">
+  {
+    STEPS.map(({ said, facts, books }) => (
+      <li>
+        <h3>“{said}”</h3>
+        <div class="says">
+          <dl>
+            {facts.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
               </div>
+            ))}
+          </dl>
+          {books && (
+            <div class="entry">
+              <p>In the books</p>
+              {books.map(({ account, debit, credit }) => (
+                <p>
+                  <span>{account}</span>
+                  <span class="num">{debit ? amount(debit) : ""}</span>
+                  <span class="num">{credit ? amount(credit) : ""}</span>
+                </p>
+              ))}
             </div>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="key">A sample business. Everything here works today except the lines marked Coming.</p>
-  </div>
-</section>
+          )}
+        </div>
+      </li>
+    ))
+  }
+  <li class="made">
+    <h3>“Did we make money on it?”</h3>
+    <div class="says">
+      <p class="answer"><b>{money(jobProfit)}</b> You kept {jobMargin} of the job, before your own shop’s wages.</p>
+      <div class="split" aria-hidden="true">
+        {parts.map(({ cost }) => <i style={`flex-grow:${cost}`} />)}
+      </div>
+      <ul>
+        {
+          parts.map(({ name, cost }) => (
+            <li>
+              <i />
+              {name}
+              <b>{money(cost)}</b>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </li>
+</ol>

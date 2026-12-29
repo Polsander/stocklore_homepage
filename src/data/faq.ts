@@ -3,7 +3,8 @@
  * Answers are plain text because the JSON-LD reuses them verbatim.
  *
  * The data answer summarises the portal's Privacy Policy; it may not promise
- * more, or less, than the policy does.
+ * more, or less, than the policy does. The first answer tells people when it is
+ * safe to stop their present bookkeeping; change it only when that changes.
  */
 import { SITE } from "./site";
 
@@ -16,30 +17,29 @@ export interface FaqItem {
 
 export const FAQ: FaqItem[] = [
   {
-    question: "Does it replace my bookkeeping software?",
+    question: "Does it replace QuickBooks?",
     answer:
-      "Not yet. That is where it is going: the ledger, bank matching and year-end reports are being built on the records you already keep here. Until then, run quotes, orders, stock, invoices and sales tax in Stocklore, and keep your bookkeeping software for the bank and year-end.",
-    link: { href: "/roadmap", label: "See what we're building" },
+      "Yes. That is what it is built for. Your orders, bills, jobs and payments write the books as they happen, so there is no second system to keep up. While we are in beta, the books are among the parts still being switched on, so keep your present bookkeeping running until yours are on here.",
+    link: { href: "/roadmap", label: "See what’s on today" },
   },
   {
-    question: "So do I type everything twice for now?",
+    question: "Will my accountant be happy with it?",
     answer:
-      "You should not have to. You can export invoices, bills and payments to a spreadsheet for your bookkeeper, or give them view-only access. How neatly that fits depends on the software they use.",
+      "They get what they already ask for: a trial balance with the codes they file by, the general ledger, profit and loss, the balance sheet and your GST/HST worksheet, with the invoice or bill behind every number. They still file your taxes. They just stop chasing you for paper.",
   },
   {
     question: "Can the assistant mess up my records?",
     answer:
-      "Nothing in your records changes until you approve it. Every change is a card that says what will happen, and it is checked again when you say yes. Don't want it? An administrator can turn it off for the whole business. Everything except reading PDFs and photos works without it.",
+      "Nothing in your records changes until you approve it. Every change is a card that says what will happen, and it is checked again when you say yes. An administrator can turn the assistant off for the whole business.",
+  },
+  {
+    question: "Can my employees use it?",
+    answer:
+      "Yes, and that is half the point. Someone on their first day can ask how to receive an order and watch it done on their own screen. Each person’s assistant can only see and do what you let that person see and do.",
   },
   {
     question: "What does it not do?",
-    answer:
-      "There is no payroll, GPS tracking, route planning or customer texting inbox. There is no scheduling calendar, time tracking, online card payment or online quote approval yet. If you run crews from a job app, keep it for the schedule.",
-  },
-  {
-    question: "How do I bring my business over?",
-    answer:
-      "Start with a spreadsheet of products or customers, or a PDF or photo of a document. Each becomes a draft you check before it is saved. Or look around a sample company first.",
+    answer: "Payroll, GPS tracking and route planning. Bring in the totals from your payroll service and the rest of the business runs here.",
   },
   {
     question: "Where does my data go?",

@@ -1,11 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BetaLine from "../components/sections/BetaLine.astro";
+import CtaBand from "../components/sections/CtaBand.astro";
 import SignupEmailForm from "../components/sections/SignupEmailForm.astro";
-import ApprovalDemo from "../components/home/ApprovalDemo.astro";
-import Coming from "../components/home/Coming.astro";
 import JobStory from "../components/home/JobStory.astro";
-import ReceiptToDraft from "../components/home/ReceiptToDraft.astro";
-import TaxWorksheet from "../components/home/TaxWorksheet.astro";
+import Questions from "../components/home/Questions.astro";
+import Roles from "../components/home/Roles.astro";
+import Shoebox from "../components/home/Shoebox.astro";
+import Stage from "../components/home/Stage.astro";
 import TextThread from "../components/home/TextThread.astro";
 import TrialBalance from "../components/home/TrialBalance.astro";
 import { SITE } from "../data/site";
@@ -24,100 +26,157 @@ const softwareApplicationJsonLd = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "CAD",
-    description: "Free during the beta",
+    description: "Free in open beta",
   },
 };
+
+const CANCEL = [
+  "The bookkeeping program",
+  "The inventory app",
+  "The quoting app",
+  "The job calendar",
+  "The receipt scanner",
+  "The report builder",
+  "The spreadsheet holding it all together",
+];
+const FOLDER = [
+  "Profit and loss",
+  "Balance sheet",
+  "Cash flow",
+  "General ledger",
+  "GST/HST worksheet",
+  "Bank matched, month by month",
+  "Who owes you, and who you owe",
+  "Stock, counted and valued",
+];
+const CONTROL = [
+  { is: "It asks first.", so: "Nothing in your records changes until you approve it." },
+  { is: "Give one to everybody.", so: "Each person’s assistant can only do what that person is allowed to do." },
+  { is: "Or do it by hand.", so: "Every page and every button is yours to use. The assistant is never the only way." },
+  { is: "It catches what people miss.", so: "The same supplier invoice twice, or a bill for more than arrived, gets stopped." },
+  { is: "Every change has a name and a date.", so: "Yours, your team’s and the assistant’s." },
+  { is: "Pick your own AI.", so: "Use the provider you like, bring your own key, or run it on a computer in your own office." },
+  { is: "Switch it off.", so: "One switch, for the whole business. Everything else keeps working." },
+];
 ---
 
 <BaseLayout
-  title="Stocklore: quotes, stock, invoices and sales tax in one place"
+  page="home"
+  title="Stocklore: the AI assistant that runs your business and keeps your books"
   description={SITE.description}
   jsonLd={[softwareApplicationJsonLd, faqJsonLd()]}
+  deepHeader
 >
-  <!-- One centre rule runs from the first screen to the last: your side on the left, the records on the right. -->
+  <!-- One centre rule runs from the first screen to the last: what you say on the left, what gets done on the right. -->
   <div class="home">
-    <section class="wrap sides hero">
-      <h1><span>You do the work.</span> <span>The numbers keep up.</span></h1>
-      <p class="lead">
-        Stocklore runs quotes, stock, purchasing, builds, invoices and payments for Canadian shops that make, stock, buy and sell. Sales tax and who owes what
-        come out of the work itself.
-      </p>
-      <div>
-        <SignupEmailForm />
-        <p class="fine">Free during the beta. No card. Your free account includes a sample company to look around first.</p>
-      </div>
-    </section>
-
-    <JobStory />
-
-    <section class="wrap sides year" id="year">
-      <div>
-        <h2>Your sales tax is already added up.</h2>
-        <p>The GST/HST worksheet fills in from your invoices and bills. Open sales, tax charged or tax paid and see the documents behind it.</p>
-        <TaxWorksheet />
-      </div>
-      <div>
-        <h2>Year-end is next. <Coming of="yearEnd" /></h2>
-        <p>Profit and loss, balance sheet and a trial balance with the codes your accountant files by. One set of records, and no second system.</p>
-        <TrialBalance />
-      </div>
-    </section>
-
-    <section class="right">
+    <section class="deep hero">
       <div class="wrap sides">
-        <h2>For people who want the books right.</h2>
-        <ul>
-          <li><b>You can’t approve a bill for more than you received.</b> The order, the delivery and the bill have to agree.</li>
-          <li><b>Enter the same supplier invoice twice and Stocklore stops you.</b></li>
-          <li><b>Issued means issued.</b> A posted invoice is corrected with a credit or a void, never quietly edited.</li>
-          <li><b>Every change has a name and a date.</b></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="ask">
-      <div class="wrap sides">
+        <h1><span>You say it.</span> <span>It’s done, books and all.</span></h1>
+        <p class="lead">
+          Stocklore is the assistant that does the work of a bookkeeper, an operations manager and an analyst. It runs your quotes, stock, jobs, purchasing,
+          invoices and payments, and the books come out finished. It replaces QuickBooks, and every app you’ve bolted onto it.
+        </p>
         <div>
-          <h2>And you don’t have to type it.</h2>
-          <p>
-            Tell the assistant what happened. It writes the change up and shows you every part of it. It can also open the page and fill in the form while you
-            watch.
-          </p>
-          <p><b>Nothing in your records changes until you approve it.</b> Don’t want the assistant? Turn it off for the whole business.</p>
+          <SignupEmailForm />
+          <BetaLine />
         </div>
-        <ApprovalDemo />
+      </div>
+    </section>
+    <div class="wrap"><Stage /></div>
+
+    <section class="wrap staff">
+      <h2>Less software. More staff.</h2>
+      <p class="lead">
+        Other software gives you more screens to fill in. Stocklore gives you somebody to hand it to, for you and for everyone who works for you.
+      </p>
+      <Roles />
+    </section>
+
+    <section class="paper" id="work">
+      <div class="wrap">
+        <h2 class="wide">One kitchen, start to finish. Nobody opened a bookkeeping program.</h2>
+        <div class="heads" aria-hidden="true"><p>You say it</p><p>It’s done</p></div>
+        <JobStory />
+        <p class="key">A sample business. Every entry on this page balances to the cent.</p>
+      </div>
+    </section>
+
+    <section class="wrap curious">
+      <h2 class="wide">Ask it like a person. Get it back as a live chart.</h2>
+      <p class="lead">Any question, over your own numbers. Keep the answer on your dashboard, or take it away as a report.</p>
+      <Questions />
+    </section>
+
+    <section class="deep" id="books">
+      <div class="wrap">
+        <div class="sides keep-cancel">
+          <h2>Keep your accountant.</h2>
+          <h2>Cancel the rest.</h2>
+          <div>
+            <p class="lead">
+              Bookkeeping software asks you to come back later and write down what happened. Stocklore was there when it happened. Year-end is a folder you hand
+              over.
+            </p>
+            <ul class="folder">
+              {FOLDER.map((name) => <li>{name}</li>)}
+            </ul>
+          </div>
+          <div>
+            <ul class="cancel">
+              {
+                CANCEL.map((name) => (
+                  <li>
+                    <s>{name}</s>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="lead">One login, one bill, one set of records. Canadian sales tax is built in, line by line.</p>
+          </div>
+        </div>
+        <TrialBalance />
       </div>
     </section>
 
     <div class="wrap sides pair">
       <section>
-        <h2>Hand it the paperwork</h2>
-        <p>A spreadsheet, a PDF or a photo becomes a draft. You check it before it is saved.</p>
-        <p><Coming of="documentsAnywhere" /> Forward the email, drop it in the chat, or hand over your old bookkeeping files.</p>
-        <ReceiptToDraft />
+        <h2>Hand it the shoebox</h2>
+        <p>
+          Your old bookkeeping file, the spreadsheets, the receipts, the photo of the notebook. Drop it in the chat or forward the email. It reads all of it,
+          files what it’s sure of, and asks about the rest.
+        </p>
+        <Shoebox />
       </section>
       <section>
-        <h2>Text it from the job <Coming of="texting" /></h2>
-        <p>
-          “Who still owes us?” Names and amounts come back in the thread. Nobody can move your money with a text: a change waits for your approval in the app.
-        </p>
+        <h2>Text it from the truck</h2>
+        <p>No app to open. Ask what’s on tomorrow, who still owes you, or what’s left on the rack. Anything that changes your records waits for your yes.</p>
         <TextThread />
       </section>
     </div>
 
-    <section class="wrap sides ai">
-      <h2>Not tied to one AI company</h2>
-      <div>
-        <p>We can change the AI behind the assistant without changing how you work.</p>
-        <p><Coming of="aiChoice" /> Pick your own provider, bring your own key, or run it on a computer in your own office.</p>
+    <section class="paper control">
+      <div class="wrap sides">
+        <div>
+          <h2>It does the work. You’re still the boss.</h2>
+          <p class="lead">You decide how much to hand over, to whom, and when to take it back.</p>
+        </div>
+        <ul>
+          {
+            CONTROL.map(({ is, so }) => (
+              <li>
+                <b>{is}</b> {so}
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 
     <section class="wrap sides questions">
       <div id="price">
-        <h2>Free during the beta</h2>
-        <p>Every feature that works today. No card. We tell you the price before any charge applies, and you choose whether to stay.</p>
-        <p class="fine">It’s a beta: keep your own copies. We may need to reset data, and we will try to warn you first.</p>
+        <h2>Free while we’re in beta</h2>
+        <p>The whole thing, for everyone on your team. No card. You’ll hear the price before any charge, and you choose whether to stay.</p>
+        <p class="fine">It’s a beta, so keep your own copies: we may need to reset data, and we’ll try to warn you first.</p>
       </div>
       <div id="questions">
         <h2 class="sr-only">Questions</h2>
@@ -140,12 +199,7 @@ const softwareApplicationJsonLd = {
       </div>
     </section>
 
-    <section class="wrap sides last">
-      <h2>Do the next job here.</h2>
-      <div>
-        <SignupEmailForm />
-        <p class="fine">Free during the beta. No card. Sample company included.</p>
-      </div>
-    </section>
+    <CtaBand />
+    <p class="wrap marks">QuickBooks is a trademark of Intuit Inc. Stocklore is not affiliated with or endorsed by Intuit.</p>
   </div>
 </BaseLayout>

@@ -1,0 +1,35 @@
+---
+/** Everything a business arrives with, and what it becomes. */
+const SORTED = [
+  ["Customers", 312],
+  ["Products and prices", 846],
+  ["Open invoices", 41],
+  ["Bills and receipts", 214],
+] as const;
+const filed = SORTED.reduce((total, [, count]) => total + count, 0);
+---
+
+<div
+  class="ui box"
+  role="img"
+  aria-label={`Example: an old bookkeeping file, spreadsheets, a supplier's PDF and photos of receipts go in; ${filed.toLocaleString("en-CA")} records come out filed, with 3 to look at`}
+>
+  <div class="pile">
+    <p>prices FINAL v3.xlsx</p>
+    <p>old books, 2019 to now.qbo</p>
+    <p class="slip">NORTHLINE HARDWOODS<br />PLY MPL 3/4 &nbsp; 10 @ 88.00<br />TOTAL &nbsp; 994.40</p>
+    <p>stone supplier.pdf</p>
+    <p>the green notebook.jpg</p>
+  </div>
+  <div class="sorted">
+    {
+      SORTED.map(([name, count]) => (
+        <p>
+          <span>{name}</span>
+          <b>{count}</b>
+        </p>
+      ))
+    }
+    <p class="doubt">{filed.toLocaleString("en-CA")} filed. <b>3 need a look from you.</b></p>
+  </div>
+</div>

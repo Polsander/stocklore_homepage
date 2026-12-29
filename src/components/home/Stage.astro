@@ -1,0 +1,344 @@
+---
+/**
+ * The app, worked in front of the visitor. Four requests; each plays as numbered
+ * steps and stops at the one press that is the visitor's to make.
+ *
+ * How it runs: an element with data-from="2" shows from step 2 on, and data-to="4"
+ * hides it again at 4. data-point="3" is where the assistant's cursor goes at step 3.
+ * Nothing is removed from the layout, so the window never changes height. With
+ * JavaScript off the first request reads as a finished picture.
+ */
+import { amount, delivery, dollars, kinds, march, money, owing, quarter, sale } from "../../data/example";
+
+const ASKS = [
+  { id: "order", does: "Do the work", says: "Everything on the Northline order arrived." },
+  { id: "ask", does: "Answer anything", says: "Which kind of work made us the most money?" },
+  { id: "show", does: "Teach the new hire", says: "How do I send Grace her invoice?" },
+  { id: "close", does: "Close the month", says: "Is March ready for the accountant?" },
+];
+const most = kinds[0].kept;
+const INVOICES = [
+  ["INV-2118", "Grace Okafor", owing, "ready"],
+  ["INV-2116", "Juniper Café", 791, "sent"],
+  ["INV-2115", "Tunde Adeyemi", 904, "sent"],
+  ["INV-2098", "Beckett Dental", 4859, "late"],
+] as const;
+const CHECKS = [
+  ["The bank matches", "84 of 84"],
+  ["Every bill is in", "27"],
+  ["Stock agrees with the shelf", "$58,340.00"],
+  ["HST for the quarter", money(quarter.owed)],
+];
+---
+
+<div class="stage" data-stage data-play="order" data-last="3">
+  <div class="asks" role="group" aria-label="Pick something to ask Stocklore">
+    {
+      ASKS.map(({ id, does, says }, i) => (
+        <button type="button" data-ask={id} aria-pressed={i === 0 ? "true" : "false"}>
+          <b>{does}</b>
+          <span>“{says}”</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="ui window">
+    <p class="sr-only" role="status" data-status></p>
+    <div class="rail">
+      <p class="bar">Assistant</p>
+      <div class="scenes">
+        <div class="scene" data-scene="order">
+          <p class="you">Everything on the Northline order arrived. Here’s their bill.<span class="file">northline-bill.jpg</span></p>
+          <ul class="steps">
+            <li data-from="1">Read the bill</li>
+            <li data-from="2">Checked it against the order: 10 sheets, right price</li>
+          </ul>
+          <div class="over">
+            <div class="card" data-from="3" data-to="4">
+              <p class="title">Receive the order and post the bill</p>
+              <p>Ten sheets go on the rack. You owe Northline {money(delivery.total)}.</p>
+              <div class="actions">
+                <button type="button" data-reject>Not yet</button>
+                <button type="button" class="go" data-press data-point="3">Approve</button>
+              </div>
+            </div>
+            <p class="it" data-from="4">Done. The stock, the bill and the books are all up to date. Next up: fourteen cabinets.</p>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="ask" hidden>
+          <p class="you">Which kind of work made us the most money last year?</p>
+          <ul class="steps">
+            <li data-from="1">Added up every job, sale and cost</li>
+          </ul>
+          <p class="it" data-from="2">
+            Kitchens: {dollars(kinds[0].kept)}. But built-ins keep {kinds[1].share} cents of every dollar, and kitchens keep {kinds[0].share}. Sell more
+            built-ins.
+          </p>
+          <div class="over">
+            <div class="card" data-from="3" data-to="4">
+              <p>Want this on your dashboard? It redraws itself as work gets done.</p>
+              <div class="actions"><button type="button" class="go" data-press data-point="3">Pin it</button></div>
+            </div>
+            <p class="it" data-from="4">Pinned. Ask for it as a spreadsheet or a PDF any time.</p>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="show" hidden>
+          <p class="you">I’m new here. How do I send Grace her invoice?</p>
+          <ul class="steps">
+            <li data-from="1">Open her invoice</li>
+            <li data-from="2">Press Email</li>
+          </ul>
+          <div class="over">
+            <p class="it" data-from="3" data-to="4">It’s all filled in. Read it over, then press Send. That press is yours.</p>
+            <p class="it" data-from="4">That’s all there is to it. Next time you won’t need me.</p>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="close" hidden>
+          <p class="you">Is March ready for the accountant?</p>
+          <ul class="steps">
+            <li data-from="1">Matched the bank</li>
+            <li data-from="2">Checked the bills, the stock and the HST</li>
+          </ul>
+          <div class="over">
+            <div class="card" data-from="3" data-to="4">
+              <p class="title">One thing only you know</p>
+              <p>$86.20 at a gas station on March 14. Was that the van?</p>
+              <div class="actions"><button type="button" class="go" data-press data-point="3">Yes, the van</button></div>
+            </div>
+            <p class="it" data-from="4">March is closed. You kept {money(march.profit)}, and your accountant’s folder is ready.</p>
+          </div>
+        </div>
+      </div>
+      <p class="ask-box" aria-hidden="true">Tell it what happened, or ask it anything</p>
+    </div>
+
+    <div class="screen">
+      <div class="view" data-scene="order">
+        <div class="head">
+          <div>
+            <p class="name">Order PO-0238</p>
+            <p>Northline Hardwoods</p>
+          </div>
+          <span class="over"><i class="pill wait" data-to="4">on its way</i><i class="pill good" data-from="4">received</i></span>
+        </div>
+        <div class="table">
+          <div class="quiet"><span>Item</span><span class="num">Ordered</span><span class="num">Arrived</span></div>
+          <div>
+            <span>Maple ply, 3/4 in</span><span class="num">10</span><span class="num over"><i data-to="4">0</i><i data-from="4"><b>10</b></i></span>
+          </div>
+        </div>
+        <div class="tiles">
+          <p><span>On the rack</span><b class="over"><i data-to="4">18 sheets</i><i class="new" data-from="4">28 sheets</i></b></p>
+          <p><span>You owe Northline</span><b class="over"><i data-to="4">$0.00</i><i class="new" data-from="4">{money(delivery.total)}</i></b></p>
+          <p><span>HST to claim back</span><b class="over"><i data-to="4">$0.00</i><i class="new" data-from="4">{money(delivery.tax)}</i></b></p>
+        </div>
+        <div class="table books">
+          <p class="empty" data-to="4">Writes itself when you approve</p>
+          <div class="quiet"><span>In the books</span><span class="num">Debit</span><span class="num">Credit</span></div>
+          <div data-from="4"><span>Stock</span><span class="num">{amount(delivery.net)}</span><span></span></div>
+          <div data-from="4"><span>HST to claim back</span><span class="num">{amount(delivery.tax)}</span><span></span></div>
+          <div data-from="4"><span>Owed to Northline</span><span></span><span class="num">{amount(delivery.total)}</span></div>
+        </div>
+      </div>
+
+      <div class="view" data-scene="ask" hidden>
+        <div class="head">
+          <div>
+            <p class="name">What we kept, by kind of work</p>
+            <p>Last year, sales less what the jobs cost</p>
+          </div>
+          <span class="over"><i class="pill" data-from="2" data-to="4">live</i><i class="pill good" data-from="4">pinned</i></span>
+        </div>
+        <div class="bars" data-grow="2">
+          {
+            kinds.map(({ name, kept, share }, i) => (
+              <div class:list={[{ lead: i === 0 }]} title={`${name}: kept ${dollars(kept)}, ${share} cents of every dollar`}>
+                <span>{name}</span>
+                <span class="track">
+                  <i style={`--w:${((kept / most) * 100).toFixed(1)}%`} />
+                  <b>{dollars(kept)}</b>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="view" data-scene="show" hidden>
+        <div class="over tall">
+          <div class="page" data-to="2">
+            <div class="head"><p class="name">Invoices</p></div>
+            <div class="table four">
+              {
+                INVOICES.map(([ref, who, due, state], i) => (
+                  <div data-point={i === 0 ? "1" : undefined}>
+                    <span class="ref">{ref}</span>
+                    <span>{who}</span>
+                    <span>
+                      <i class:list={["pill", { good: state === "sent", wait: state === "ready", bad: state === "late" }]}>{state}</i>
+                    </span>
+                    <span class="num">{amount(due)}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="page" data-from="2">
+            <div class="head">
+              <div>
+                <p class="name">{sale.invoice}</p>
+                <p>{sale.customer}</p>
+              </div>
+              <span class="tool" data-point="2">Email</span>
+            </div>
+            <div class="tiles">
+              <p><span>Total</span><b>{money(sale.total)}</b></p>
+              <p><span>Deposit</span><b>{money(sale.deposit)}</b></p>
+              <p><span>Still owed</span><b>{money(owing)}</b></p>
+            </div>
+            <div class="mail" data-from="3">
+              <p><span>To</span>grace@okafor.example</p>
+              <p><span>Subject</span>Your kitchen: invoice {sale.invoice}</p>
+              <p><span>Attached</span>{sale.invoice}.pdf</p>
+              <div class="actions over">
+                <button type="button" class="go" data-press data-point="3" data-to="4">Send</button>
+                <i class="pill good" data-from="4">Sent, in this example</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" data-scene="close" hidden>
+        <div class="head">
+          <div>
+            <p class="name">Close March</p>
+            <p>Everything your accountant will ask for</p>
+          </div>
+          <span class="over"><i class="pill wait" data-to="4">open</i><i class="pill good" data-from="4">closed</i></span>
+        </div>
+        <ul class="checks">
+          {
+            CHECKS.map(([what, value], i) => (
+              <li data-tick={i < 1 ? 1 : 2}>
+                <span>{what}</span>
+                <span class="num">{value}</span>
+              </li>
+            ))
+          }
+          <li data-tick="4"><span>Every cost has a name</span><span class="num over"><i data-to="4">1 left</i><i data-from="4">all done</i></span></li>
+        </ul>
+        <div class="tiles">
+          <p><span>Sales</span><b>{money(march.sales)}</b></p>
+          <p><span>Jobs and running costs</span><b>{money(march.jobs + march.running)}</b></p>
+          <p><span>You kept</span><b class="over"><i class="new" data-from="4">{money(march.profit)}</i></b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cursor" data-cursor aria-hidden="true">
+      <svg width="24" height="26" viewBox="0 0 24 26"
+        ><path d="M2 2l19 9.5-8.2 2.3L9 22z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg
+      >
+      <span data-whose>Assistant</span>
+    </div>
+  </div>
+  <p class="sample">A sample business. Press anything; nothing is saved.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((stage) => {
+    const all = (selector: string, from: ParentNode = stage) => [...from.querySelectorAll<HTMLElement>(selector)];
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const shell = stage.querySelector<HTMLElement>(".window")!;
+    const cursor = stage.querySelector<HTMLElement>("[data-cursor]")!;
+    const whose = stage.querySelector<HTMLElement>("[data-whose]")!;
+    const status = stage.querySelector<HTMLElement>("[data-status]")!;
+    const LAST = Number(stage.dataset.last);
+    let playing = "order";
+    let timer = 0;
+
+    const scenes = () => all(`[data-scene="${playing}"]`);
+    const point = (step: number) => {
+      const target = scenes()
+        .flatMap((scene) => all(`[data-point="${step}"]`, scene))
+        .at(0);
+      all(".pointed").forEach((el) => el.classList.remove("pointed"));
+      cursor.classList.toggle("on", !!target);
+      whose.textContent = step === LAST ? "Your turn" : "Assistant";
+      if (!target) return;
+      target.classList.add("pointed");
+      const to = target.getBoundingClientRect();
+      const box = shell.getBoundingClientRect();
+      const x = Math.min(to.left - box.left + to.width * 0.6, box.width - 92);
+      cursor.style.transform = `translate(${x}px, ${to.top - box.top + to.height * 0.62}px)`;
+    };
+    const show = (step: number) => {
+      stage.dataset.step = String(step);
+      scenes().forEach((scene) => {
+        all("[data-from], [data-to]", scene).forEach((el) => {
+          const on = step >= Number(el.dataset.from ?? 0) && step < Number(el.dataset.to ?? Infinity);
+          el.classList.toggle("off", !on);
+        });
+        all("[data-tick]", scene).forEach((el) => el.classList.toggle("ticked", step >= Number(el.dataset.tick)));
+        all("[data-grow]", scene).forEach((el) => el.classList.toggle("grown", step >= Number(el.dataset.grow)));
+      });
+      point(step);
+    };
+    const play = (name: string) => {
+      clearTimeout(timer);
+      playing = name;
+      all("[data-scene]").forEach((scene) => (scene.hidden = scene.dataset.scene !== name));
+      all("[data-ask]").forEach((ask) => ask.setAttribute("aria-pressed", String(ask.dataset.ask === name)));
+      status.textContent = "";
+      if (still.matches) return show(LAST);
+      show(0);
+      const next = (step: number) => {
+        timer = window.setTimeout(
+          () => {
+            show(step);
+            if (step < LAST) next(step + 1);
+          },
+          step === 1 ? 900 : 1300,
+        );
+      };
+      next(1);
+    };
+
+    all("[data-ask]").forEach((ask) => ask.addEventListener("click", () => play(ask.dataset.ask!)));
+    all("[data-press]").forEach((press) =>
+      press.addEventListener("click", () => {
+        clearTimeout(timer);
+        show(LAST + 1);
+        status.textContent = scenes()
+          .flatMap((scene) => all(`.it[data-from="${LAST + 1}"]`, scene))
+          .map((el) => el.textContent)
+          .join(" ");
+        all(`[data-ask="${playing}"]`)[0].focus({ preventScroll: true });
+      }),
+    );
+    all("[data-reject]").forEach((reject) =>
+      reject.addEventListener("click", () => {
+        reject.textContent = "Nothing changed";
+        status.textContent = "Nothing changed.";
+      }),
+    );
+    addEventListener("resize", () => point(Number(stage.dataset.step)));
+
+    // Hold the first frame until the window is on screen, then play the first request once.
+    show(still.matches ? LAST : 0);
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        play(playing);
+      },
+      { threshold: 0.35 },
+    );
+    seen.observe(shell);
+  });
+</script>

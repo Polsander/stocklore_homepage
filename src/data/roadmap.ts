@@ -1,14 +1,10 @@
 /**
- * The "building in the open" roadmap — the single source for the landing
- * teaser and the /roadmap page.
+ * Where the beta stands: the one place that says whether a thing is on. The
+ * homepage and /features describe the whole product without marks, and send
+ * people here (BetaLine.astro), so this list has to cover everything they say.
  *
- * Curated by hand from open_ims: what is on main (docs/architecture/*, the
- * contracts) and what is planned (docs/roadmap/MASTER_PLAN.md,
- * docs/roadmap/final-refactor/*). Shipping a feature = add/flip one entry here
- * and push — Netlify rebuilds the site.
- *
- * Honesty rule: `shipped` requires the feature to be live in production.
- * Anything else carries its real status and renders with a visible badge.
+ * `shipped` means on in production today. When something is switched on, change
+ * its entry to `shipped` with its month and push; Netlify rebuilds the site.
  */
 
 export type RoadmapStatus = "shipped" | "in-progress" | "planned" | "vision";
@@ -248,42 +244,118 @@ export const ROADMAP: RoadmapItem[] = [
     date: "2026-06",
   },
 
-  // ── Now building ──────────────────────────────────────────────────────────
+  // ── Being switched on: everything the site describes that is not on yet ────
   {
     id: "bookkeeping",
-    title: "Bookkeeping, built in",
+    title: "The books",
     blurb:
-      "Tax codes, bills, payments, credits and the GST/HST worksheet are in. Next is the ledger behind them: a chart of accounts, bank matching, and month-end with a profit and loss, a balance sheet and a general ledger.",
+      "The chart of accounts and the journal that orders, bills, jobs and payments write by themselves. Tax codes, bills, payments, credits and the GST/HST worksheet are on today.",
     status: "in-progress",
     area: "platform",
   },
-
-  // ── Up next ───────────────────────────────────────────────────────────────
   {
-    id: "assistant-files-in",
-    title: "Files into the chat",
-    blurb: "Attach a spreadsheet, PDF or photo to a message and the assistant works from it.",
+    id: "bank-month-end",
+    title: "The bank and month-end",
+    blurb: "Match the bank, close the month, and get profit and loss, a balance sheet, cash flow and a general ledger.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "year-end",
+    title: "Year-end folder",
+    blurb: "The closing entry, a trial balance with GIFI codes, an equipment schedule and the notes pack for your accountant.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "jobs",
+    title: "Jobs, the calendar and the crew",
+    blurb: "A page for each job, visits and a crew calendar, hours, photos, sign-off, work orders, approved changes and stage billing.",
+    status: "in-progress",
+    area: "sales",
+  },
+  {
+    id: "job-profit",
+    title: "Profit by job and by kind of work",
+    blurb: "What each job really made, from materials, hours and subcontractors, freight and duty included.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "customer-link",
+    title: "Approve, sign and pay online",
+    blurb: "One link where a customer approves a quote, signs it and pays the deposit or the invoice.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "texting",
+    title: "Text the assistant",
+    blurb: "Questions answered by text message. Changes wait for your approval in the app.",
     status: "planned",
     area: "ai",
   },
   {
+    id: "assistant-files-in",
+    title: "Files in the chat, and by email",
+    blurb: "Attach a spreadsheet, PDF or photo to a message, or forward an email, and the assistant works from it.",
+    status: "in-progress",
+    area: "ai",
+  },
+  {
     id: "migration-kits",
-    title: "Move in from QuickBooks, Sage 50 or inFlow",
-    blurb: "Migration kits that bring your existing records across, starting with QuickBooks Online.",
+    title: "Bring over your old books",
+    blurb:
+      "Your old bookkeeping file, and everything else in the shoebox, read and filed in one go. Spreadsheets, PDFs and photos can be imported one at a time today.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "ai-choice",
+    title: "Your choice of AI",
+    blurb: "Pick a provider, bring your own key, or run a model on your own computer. We choose the provider today.",
+    status: "planned",
+    area: "ai",
+  },
+  {
+    id: "forecast",
+    title: "Forecasts from what’s booked",
+    blurb: "A thirteen-week cash forecast that counts jobs and bills not yet due. A 90-day forecast is on the finance dashboard today.",
     status: "planned",
     area: "platform",
   },
   {
     id: "costing",
-    title: "Moving-average costing & landed cost",
-    blurb: "Inventory valued at what you actually paid, freight and duties included — straight from the ledger's cost history.",
+    title: "What your stock really cost",
+    blurb: "Stock valued at what you paid, freight and duty included.",
     status: "planned",
     area: "inventory",
   },
   {
+    id: "scan-lots",
+    title: "Scanning, lots and serial numbers",
+    blurb: "Scan with a phone’s camera, and trace a batch back to its delivery.",
+    status: "planned",
+    area: "inventory",
+  },
+  {
+    id: "web-store",
+    title: "Shopify",
+    blurb: "Orders in, stock and tracking out.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "currencies",
+    title: "Other currencies",
+    blurb: "Buy and sell in another currency, with exchange differences.",
+    status: "planned",
+    area: "platform",
+  },
+  {
     id: "team-roles",
-    title: "Choose each teammate's role",
-    blurb: "Set a member to admin, edit or view from the app. The roles are already enforced on every route; this adds the switch.",
+    title: "Set each person’s role in the app",
+    blurb: "The roles are enforced today; this adds the switch.",
     status: "planned",
     area: "platform",
   },
@@ -298,24 +370,10 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     id: "accounting-sync",
-    title: "QuickBooks & Xero sync",
-    blurb: "Stocklore is building its own books first, with a period-journal export for QuickBooks Online planned; a live two-way sync is further out.",
+    title: "A live sync with other bookkeeping software",
+    blurb: "Stocklore keeps its own books, so this is for businesses whose accountant insists. An export of each period’s entries comes first.",
     status: "vision",
     area: "platform",
-  },
-  {
-    id: "barcode-scanning",
-    title: "Barcode scanning & label printing",
-    blurb: "Products already store barcodes and search finds them; scan-to-add and label printing come later.",
-    status: "vision",
-    area: "inventory",
-  },
-  {
-    id: "lot-serial",
-    title: "Lot & serial tracking",
-    blurb: "Full traceability for batch- and serial-numbered goods.",
-    status: "vision",
-    area: "inventory",
   },
   {
     id: "mobile-app",
@@ -328,8 +386,7 @@ export const ROADMAP: RoadmapItem[] = [
 
 /* Convenience slices */
 export const shipped = ROADMAP.filter((i) => i.status === "shipped");
-export const inProgress = ROADMAP.filter((i) => i.status === "in-progress");
-export const planned = ROADMAP.filter((i) => i.status === "planned");
+export const switchingOn = ROADMAP.filter((i) => i.status === "in-progress" || i.status === "planned");
 export const vision = ROADMAP.filter((i) => i.status === "vision");
 
 /** Shipped items grouped by month, newest first. */

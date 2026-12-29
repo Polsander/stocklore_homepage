@@ -19,7 +19,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 
 // The card's own words. The headline is whatever the hero's <h1> says.
-const SUBLINE = "Quotes, stock, invoices and sales tax for Canadian shops. Free during the beta.";
+const SUBLINE = "The AI assistant that runs your quotes, stock, jobs, invoices and books. Free in open beta.";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
@@ -32,7 +32,7 @@ await page.evaluate(
     document.body.className = "";
     document.body.style.margin = "0";
     document.body.innerHTML = `
-      <div id="card" style="position:relative;width:${width}px;height:${height}px;overflow:hidden;background:var(--background);color:var(--foreground)">
+      <div id="card" class="deep" style="position:relative;width:${width}px;height:${height}px;overflow:hidden;background:var(--background);color:var(--foreground)">
         <div style="position:absolute;left:599px;top:0;bottom:0;width:2px;background:currentColor"></div>
         <div style="position:relative;box-sizing:border-box;height:100%;padding:64px 60px;display:grid;grid-template-columns:1fr 1fr;column-gap:96px;align-content:space-between">
           <div style="grid-column:1/-1;display:flex;align-items:center;gap:16px;font-size:36px;font-weight:600">

@@ -3,25 +3,34 @@ import { SITE } from "../../data/site";
 import Logo from "./Logo.astro";
 import Button from "../ui/Button.astro";
 
+interface Props {
+  /** On the homepage the header is part of the dark first section. */
+  deep?: boolean;
+}
+const { deep = false } = Astro.props;
+
 const NAV = [
-  { href: "/#year", label: "Year-end" },
+  { href: "/#work", label: "How it works" },
+  { href: "/#books", label: "The books" },
   { href: "/#price", label: "Price" },
   { href: "/#questions", label: "Questions" },
 ];
 const LINK = "min-h-11 items-center text-base underline-offset-4 hover:underline";
 ---
 
-<header class="mx-auto flex min-h-18 w-[min(100%-2.5rem,73.75rem)] flex-wrap items-center gap-x-4 gap-y-1 md:min-h-19 md:gap-x-7">
-  <Logo class="mr-auto" />
-  <nav class="hidden gap-7 md:flex" aria-label="Main">
-    {
-      NAV.map(({ href, label }) => (
-        <a href={href} class:list={["inline-flex", LINK]}>
-          {label}
-        </a>
-      ))
-    }
-  </nav>
-  <a href={SITE.signInUrl} class:list={["inline-flex whitespace-nowrap", LINK]}>Sign in</a>
-  <Button href={SITE.registerUrl} class="whitespace-nowrap max-[21.5rem]:hidden">Start free</Button>
+<header class:list={[deep && "deep"]}>
+  <div class="mx-auto flex min-h-18 w-[min(100%-2.5rem,73.75rem)] flex-wrap items-center gap-x-4 gap-y-1 md:min-h-19 md:gap-x-7">
+    <Logo class="mr-auto" />
+    <nav class="hidden gap-7 md:flex" aria-label="Main">
+      {
+        NAV.map(({ href, label }) => (
+          <a href={href} class:list={["inline-flex", LINK]}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <a href={SITE.signInUrl} class:list={["inline-flex whitespace-nowrap", LINK]}>Sign in</a>
+    <Button href={SITE.registerUrl} class="whitespace-nowrap max-[21.5rem]:hidden">Start free</Button>
+  </div>
 </header>
