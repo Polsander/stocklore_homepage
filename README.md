@@ -1,9 +1,9 @@
 # Stocklore Homepage
 
 The marketing site for [stocklore.app](https://stocklore.app) — the entry point to the
-Stocklore portal (`portal.stocklore.app`). Static-first Astro 5 on Netlify, light-only: green
-ledger paper, dark green ink, Source Serif 4 headings over Public Sans, with Rubik only inside
-pictures of the app. The homepage keeps one centre rule: what the owner says on the
+Stocklore portal (`portal.stocklore.app`). Static-first Astro 5 on Netlify, light-only, in
+the app's own colours: warm paper, warm ink and one indigo. Source Serif 4 headings over Public
+Sans, with Rubik only inside pictures of the app. The homepage keeps one centre rule: what the owner says on the
 left, what gets done on the right.
 
 > Design & content decisions, SEO strategy, and the validation gates are documented in

@@ -37,69 +37,78 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Design tokens: green ledger paper, dark green ink. Light-only.
+   Design tokens, the same colours as the app: warm paper, warm ink, one
+   indigo. Light-only.
    Every text colour is at least 4.5:1 on the surfaces it is used on.
 --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
   --radius: 0.625rem; /* 10px base drives the whole radius scale */
 
-  --background: #e6f0e4;
-  --foreground: #12261b;
-  --card: #fbfdf9;
-  --card-foreground: #12261b;
+  /* The one indigo: buttons, links, and the full-width sections. */
+  --brand: #4e4de3;
+  --brand-hover: #3d3cc9;
 
-  --primary: #12261b;
+  --background: #f8f6f1;
+  --foreground: #211d18;
+  --card: #fffdfa;
+  --card-foreground: #211d18;
+
+  --primary: var(--brand);
   /* The button fill and the ink on it. */
-  --primary-strong: #12261b;
+  --primary-strong: var(--brand);
   --primary-foreground: #ffffff;
-  --primary-hover: #000000;
+  --primary-hover: var(--brand-hover);
   /* Links and small accents set as text. */
-  --brand-text: #1c5f3e;
-  --secondary: #cfe0ce;
-  --lightest: #d8e5d8;
+  --brand-text: var(--brand);
+  --secondary: #e5e6ff;
+  --lightest: #e5e6ff;
 
-  --muted: #dae7d8;
-  --muted-foreground: #3f5548;
-  --accent: #d8e5d8;
-  --accent-foreground: #12261b;
+  --muted: #f5f2ed;
+  --muted-foreground: #6b6156;
+  --accent: #f0ece5;
+  --accent-foreground: #211d18;
   --destructive: #a3231c;
-  --border: #b4c9b5;
-  --input: #5d7565;
-  --ring: #12261b;
-  --success: #1c5f3e;
+  --border: #e6e2da;
+  --input: #857c6e;
+  --ring: var(--brand);
+  --success: #035003;
 
   --shadow-soft: none;
-  --shadow-lifted: 0 10px 24px -14px rgb(18 38 27 / 0.35);
+  --shadow-lifted: 0 10px 24px -14px rgb(41 37 33 / 0.35);
 
   /* Status badges, each fill with its own ink. */
-  --badge-live-bg: #cfe8d4;
-  --badge-live-fg: #14492b;
-  --badge-progress-bg: #ffe7b8;
-  --badge-progress-fg: #5a3600;
-  --badge-planned-bg: #12261b;
-  --badge-planned-fg: #e6f0e4;
-  --badge-vision-bg: #e4e6e2;
-  --badge-vision-fg: #3f4a43;
+  --badge-live-bg: #deffdd;
+  --badge-live-fg: #035003;
+  --badge-progress-bg: #ffe9c7;
+  --badge-progress-fg: #6b3400;
+  --badge-planned-bg: #e5e6ff;
+  --badge-planned-fg: #2b2f8f;
+  --badge-vision-bg: #f0ece5;
+  --badge-vision-fg: #4f483d;
 }
 
-/* The dark green sections: the same tokens, inverted, so everything built on
-   them (buttons, links, focus rings) follows. An input stays white paper. */
+/* The indigo sections: the same tokens, inverted, so everything built on them
+   (buttons, links, focus rings) follows. An input stays white paper. */
 .deep {
-  --background: #10271b;
-  --foreground: #eaf4e8;
-  --primary-strong: #eaf4e8;
-  --primary-foreground: #12261b;
-  --primary-hover: #ffffff;
-  --muted-foreground: #a9c2ae;
-  --border: #3d5a48;
-  --ring: #eaf4e8;
+  --background: var(--brand);
+  --foreground: #ffffff;
+  --primary-strong: #ffffff;
+  --primary-foreground: var(--brand);
+  --primary-hover: #e5e6ff;
+  --muted-foreground: #dfe0ff;
+  --border: #8382f0;
+  --ring: #ffffff;
   background: var(--background);
   color: var(--foreground);
 }
 .deep input {
-  --foreground: #12261b;
-  --muted-foreground: #3f5548;
+  --foreground: #211d18;
+  --muted-foreground: #6b6156;
+}
+/* The mark's box is indigo too: a white edge lifts it off the ground. */
+.deep img[src="/favicon.svg"] {
+  filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff);
 }
 
 /* Theme-aware shadow utilities (runtime vars can't live in @theme) */
