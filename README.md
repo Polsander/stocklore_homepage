@@ -45,8 +45,9 @@ The gate (`scripts/site-check.mjs`) walks every page × a 13-device matrix
 link into `portal.stocklore.app` is one of its signed-out screens (and a "Sign in" / "Get
 started" link the right one), every sign-up form is a plain `GET` to `/register` with one
 field, `email` — submitted for real against a stub, so a `+` must arrive as `%2B` — and
-`/favicon.svg` is a byte-for-byte copy of the portal's mark. Set `SCREENSHOT_DIR=…` to also
-capture review screenshots.
+`/favicon.svg` is a byte-for-byte copy of the portal's mark. Last, it opens the build at the
+live address to guard the **visit counter** (below).
+Set `SCREENSHOT_DIR=…` to also capture review screenshots.
 
 ## Content model
 
@@ -55,6 +56,7 @@ capture review screenshots.
 | `src/data/site.ts`     | Site-wide constants (every portal URL — see _The portal hand-off_ — support email, default meta)                                                                                                                   |
 | `src/data/roadmap.ts`  | The **building-in-the-open** roadmap — landing teaser + `/roadmap`. Shipping a feature = add/flip one entry and push; statuses are `shipped` / `in-progress` / `planned` / `vision` and render with honest badges. |
 | `src/data/features.ts` | `/features` page — every item badged `live` / `in-progress` / `planned`                                                                                                                                            |
+| `src/data/visits.ts`   | The words the visit counter sends — see _The visit counter_                                                                                                                                                        |
 | `src/data/faq.ts`      | FAQ accordions + `FAQPage` JSON-LD                                                                                                                                                                                 |
 
 **Honesty rule:** `shipped`/`live` means in production today. Everything else keeps its badge —
@@ -78,9 +80,27 @@ The email-first sign-up box (`SignupEmailForm.astro`, in the hero and the CTA ba
 native `<form method="get">` to `registerUrl` with one field, `email`, so the browser does
 the URL-encoding and it works with JavaScript off. Script must never block or rewrite its
 submit; anything that builds the link itself goes through `registerUrlFor`, never string
-concatenation. The hand-off is a top-level navigation and nothing more: no POST to the
-portal, no portal cookies, no name or password collected here, and no `?redirect=`. It is
-not the product-updates list (`EmailCapture.astro`, which posts to `/api/email`).
+concatenation. The hand-off is a top-level navigation and nothing more: no portal cookies,
+no name or password collected here, and no `?redirect=`. It is not the product-updates list
+(`EmailCapture.astro`, which posts to `/api/email`). The one request this site itself makes
+to the portal is the visit counter's.
+
+## The visit counter
+
+Each view of a page adds one to a counter at the portal, which the owner's sign-up board reads.
+`src/scripts/visit.ts` sends it:
+
+```
+POST https://portal.stocklore.app/api/server/visit?page=home&source=search
+```
+
+`page` is the word each page passes to `BaseLayout.astro`. `source` is what kind of place the
+visitor came from: the browser works it out from the referrer, which itself is never sent. The
+words are in `src/data/visits.ts`. The portal refuses one it doesn't know (open_ims
+`microservices/ims/shared/schemas/zod/visits.ts`), so a new word is added and deployed there first.
+
+It counts views, not people: no cookie is sent or set, and nothing is kept in the browser. A
+reload, Back or Forward is not a new view, and only `https://stocklore.app` counts.
 
 ## SEO
 

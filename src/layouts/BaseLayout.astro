@@ -6,15 +6,23 @@ import BaseHead from "../components/seo/BaseHead.astro";
 import AnnouncementBar from "../components/layout/AnnouncementBar.astro";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
+import { SITE } from "../data/site";
+import { VISIT_PAGES, type VisitPage } from "../data/visits";
 
 interface Props {
   title: string;
   description: string;
+  /** The word the visit counter knows this page by (README › "The visit counter"). */
+  page: VisitPage;
   ogImage?: string;
   ogType?: string;
   noindex?: boolean;
   jsonLd?: object[];
 }
+
+const { page } = Astro.props;
+// The build checks no types, and a page without its word would silently go uncounted.
+if (!VISIT_PAGES.includes(page)) throw new Error(`${Astro.url.pathname} needs a BaseLayout page="…" from src/data/visits.ts, not "${page}"`);
 ---
 
 <!doctype html>
@@ -22,7 +30,7 @@ interface Props {
   <head>
     <BaseHead {...Astro.props} />
   </head>
-  <body class="flex min-h-dvh flex-col bg-background font-sans text-foreground">
+  <body data-page={page} data-visit-url={SITE.visitUrl} class="flex min-h-dvh flex-col bg-background font-sans text-foreground">
     <a
       href="#main"
       class="sr-only rounded-md bg-primary-strong px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]"
@@ -58,5 +66,6 @@ interface Props {
         else io.observe(section);
       });
     </script>
+    <script src="../scripts/visit.ts"></script>
   </body>
 </html>

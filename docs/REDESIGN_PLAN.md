@@ -34,6 +34,11 @@
 > automatically from a confirmed sale, and nested manufacturing-order trees — builds are now their
 > own documents, linked by hand. Bookkeeping appears as in progress / planned.
 >
+> **Amendment 5 (2026-12-23, visit counter):** settles Q7 (§14). Each view of a page on
+> `stocklore.app` now adds one to a counter at the portal, without a cookie. This relaxes, on
+> purpose, the rule that the site never posts to the portal: the counter is the one exception, and
+> the gate guards it (README › _The visit counter_).
+>
 > **Sources of truth used:** this repo (verified against the live `https://stocklore.app` —
 > content matches); `open_ims` → `docs/roadmap/MASTER_PLAN.md`, `docs/competitive-research/*`
 > (27-competitor study, inFlow head-to-head, "what to ship next" ranking), the app's design

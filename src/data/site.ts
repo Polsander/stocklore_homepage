@@ -18,6 +18,8 @@ export const SITE = {
   registerUrl: portalPage("/register"),
   termsUrl: portalPage("/terms"),
   privacyUrl: portalPage("/privacy"),
+  /** Not a screen: where src/scripts/visit.ts posts each page view (README › "The visit counter"). */
+  visitUrl: portalPage("/api/server/visit"),
   supportEmail: "support@stocklore.app",
   description:
     "See and manage your whole product business — inventory, purchasing, sales, and CRA-ready invoicing in one tool for Canadian small business, with multi-level manufacturing and an AI assistant that drafts the work for your approval. Free during open beta.",
@@ -26,7 +28,8 @@ export const SITE = {
 
 /**
  * The sign-up link for an address the visitor already typed: the portal opens
- * /register?email=… on step 2, "Finish creating your account". The value has
+ * /register?email=… on step 2, "Create your account", or on sign-in when the
+ * address already has an account. The value has
  * to be URL-encoded — an unencoded `+` decodes to a space, so jordan+test@…
  * would arrive as "jordan test@…" and fail — so it goes through
  * URLSearchParams, never string concatenation. SignupEmailForm doesn't need
