@@ -43,6 +43,12 @@
 > purpose, the rule that the site never posts to the portal: the counter is the one exception, and
 > the gate guards it (README › _The visit counter_).
 >
+> **Amendment 6 (2026-12-29, permission bar):** the site now asks each visitor whether it may
+> remember their visits, and sets one cookie with the answer. This relaxes, on purpose, Amendment
+> 5's "without a cookie", for those who press "Allow"; everybody else is counted as before. Links
+> we share can name themselves (`?from=ad`, `?from=newsletter`, `?from=qr_code`). README › _The
+> permission bar_.
+>
 > **Sources of truth used:** this repo (verified against the live `https://stocklore.app` —
 > content matches); `open_ims` → `docs/roadmap/MASTER_PLAN.md`, `docs/competitive-research/*`
 > (27-competitor study, inFlow head-to-head, "what to ship next" ranking), the app's design

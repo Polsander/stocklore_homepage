@@ -6,9 +6,11 @@ interface Props {
   size?: "sm" | "md" | "lg";
   class?: string;
   id?: string;
+  /** What a script finds the button by. */
+  [data: `data-${string}`]: string;
 }
 
-const { href, type = "button", variant = "primary", size = "md", class: className = "", id } = Astro.props;
+const { href, type = "button", variant = "primary", size = "md", class: className = "", id, ...data } = Astro.props;
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -31,11 +33,11 @@ const classes = [base, variants[variant], sizes[size], className];
 
 {
   href ? (
-    <a {id} {href} class:list={classes}>
+    <a {id} {href} class:list={classes} {...data}>
       <slot />
     </a>
   ) : (
-    <button {id} {type} class:list={classes}>
+    <button {id} {type} class:list={classes} {...data}>
       <slot />
     </button>
   )

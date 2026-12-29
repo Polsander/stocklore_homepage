@@ -1,0 +1,40 @@
+---
+/**
+ * The permission bar (README › "The permission bar"): one question, two equal
+ * answers. It is the last thing in the page and sticks to the bottom of the
+ * window, so at the end of the page it covers nothing. Hidden until
+ * src/scripts/visitor.ts shows it; with JavaScript off nobody is remembered,
+ * so nobody is asked.
+ */
+import { SITE } from "../../data/site";
+import Button from "../ui/Button.astro";
+
+// The two answers are one style on purpose: neither may look like the easier one.
+const ANSWER = "flex-1 sm:min-w-32 sm:flex-none";
+---
+
+<section
+  data-visitor-bar="ask"
+  hidden
+  tabindex="-1"
+  aria-labelledby="visitor-bar-title"
+  class="group sticky bottom-0 z-40 border-t border-border bg-card py-4 shadow-lifted"
+>
+  <div class="mx-auto flex w-[min(100%-2.5rem,73.75rem)] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="max-w-2xl text-sm">
+      <h2 id="visitor-bar-title" class="text-base font-semibold">May we remember your visits?</h2>
+      <p class="mt-1 text-muted-foreground group-data-[visitor-bar=signal]:hidden">
+        A cookie would tell us which of our pages you open and, if you sign up, link them to your account. It lasts 90 days, only we use it, and the site works
+        the same either way. <a href={SITE.privacyUrl} class="underline underline-offset-4 hover:no-underline">Privacy Policy</a>
+      </p>
+      <p class="mt-1 hidden text-muted-foreground group-data-[visitor-bar=signal]:block">
+        Your browser already told us no (Global Privacy Control), so we don’t remember your visits.
+      </p>
+    </div>
+    <div class="flex shrink-0 gap-3">
+      <Button variant="outline" size="sm" data-answer="decline" class={`${ANSWER} group-data-[visitor-bar=signal]:hidden`}>No thanks</Button>
+      <Button variant="outline" size="sm" data-answer="allow" class={`${ANSWER} group-data-[visitor-bar=signal]:hidden`}>Allow</Button>
+      <Button variant="outline" size="sm" data-answer="close" class={`${ANSWER} group-data-[visitor-bar=ask]:hidden`}>OK</Button>
+    </div>
+  </div>
+</section>
