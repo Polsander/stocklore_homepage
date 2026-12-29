@@ -3,7 +3,7 @@
  * Questions on the left, live charts on the right. The first is chosen; a script
  * swaps them. With JavaScript off every answer shows, one under the other.
  */
-import { cash, daysLeft, dollars, lateBy } from "../../data/example";
+import { cash, daysLeft, dollars, kinds, lateBy, year } from "../../data/example";
 
 const TOP = 60000;
 const x = (i: number) => (i / (cash.length - 1)) * 100;
@@ -15,6 +15,7 @@ const ASKS = [
   { id: "cash", says: "Will we run short of cash this spring?" },
   { id: "late", says: "Who always pays us late?" },
   { id: "buy", says: "What do I need to order today?" },
+  { id: "report", says: "Make me a one-page report for the bank." },
 ];
 ---
 
@@ -57,12 +58,11 @@ const ASKS = [
           <span>{cash[0].week}</span><span class="at" style={`left:${x(low)}%`}>{cash[low].week}</span><span>{cash[cash.length - 1].week}</span>
         </div>
       </div>
-      <p class="keep"><span>Pin to dashboard</span><span>Spreadsheet</span><span>PDF</span></p>
     </div>
 
     <div class="ui panel answer-card" data-answer="late" hidden>
       <p class="reply">
-        Beckett Dental, by about a month every time. I’d ask for a deposit on their next order. <b>Want me to make that the rule?</b>
+        Beckett Dental, by about a month every time. I’d take a deposit on the next one. <b>Want me to put it on their quote?</b>
       </p>
       <p class="chart-name">Average days late, last 12 months</p>
       <div class="bars grown">
@@ -78,7 +78,6 @@ const ASKS = [
           ))
         }
       </div>
-      <p class="keep"><span>Pin to dashboard</span><span>Spreadsheet</span><span>PDF</span></p>
     </div>
 
     <div class="ui panel answer-card" data-answer="buy" hidden>
@@ -99,7 +98,37 @@ const ASKS = [
           ))
         }
       </div>
-      <p class="keep"><span>Pin to dashboard</span><span>Spreadsheet</span><span>PDF</span></p>
+    </div>
+
+    <div class="ui panel answer-card" data-answer="report" hidden>
+      <p class="reply">Here it is, from your own books. Want last year beside it, or your logo at the top? <b>Just say so.</b></p>
+      <div class="sheet">
+        <p class="sheet-title">Your Shop Ltd.<span>The year on one page, to December 31</span></p>
+        <div class="figures">
+          <p><span>Sales</span><b>{dollars(year.sales)}</b></p>
+          <p><span>What the work cost</span><b>{dollars(year.work)}</b></p>
+          <p><span>Running the place</span><b>{dollars(year.running)}</b></p>
+          <p class="sum"><span>Profit</span><b>{dollars(year.profit)}</b></p>
+        </div>
+        <div class="bars grown">
+          {
+            [...kinds]
+              .sort((a, b) => b.sales - a.sales)
+              .map(({ name, sales }) => (
+                <div>
+                  <span>{name}</span>
+                  <span class="track">
+                    <i style={`--w:${((sales / kinds[0].sales) * 100).toFixed(1)}%`} />
+                    <b>{dollars(sales)}</b>
+                  </span>
+                </div>
+              ))
+          }
+        </div>
+        <p class="sheet-foot">
+          In the bank {dollars(year.bank)}. Owed to us {dollars(year.owed)}. Stock {dollars(year.stock)}. Shop loan {dollars(year.loan)}.
+        </p>
+      </div>
     </div>
   </div>
 </div>
@@ -112,6 +141,14 @@ const ASKS = [
       button.addEventListener("click", () => {
         buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
         answers.forEach((answer) => (answer.hidden = answer.dataset.answer !== button.dataset.question));
+        // On a phone the answer is below the questions: bring it up when it is out of sight.
+        const shown = answers.find((answer) => !answer.hidden)!;
+        const { top, bottom, height } = shown.getBoundingClientRect();
+        if (top < 0 || bottom > innerHeight)
+          shown.scrollIntoView({
+            block: height > innerHeight ? "start" : "nearest",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          });
       }),
     );
 

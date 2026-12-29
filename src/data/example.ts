@@ -26,7 +26,8 @@ export const delivery = { net: plyNet, tax: cents(plyNet * HST), total: cents(pl
 export const jobCosts = [
   { name: "Wood and hardware", cost: 4180 },
   { name: "Stone", cost: 2310 },
-  { name: "Install", cost: 1400 },
+  { name: "Delivery and fitting", cost: 1400 },
+  { name: "Shop hours", cost: 1980 },
 ];
 const jobCost = jobCosts.reduce((total, { cost }) => total + cost, 0);
 export const jobProfit = cents(sale.net - jobCost);
@@ -44,19 +45,21 @@ export const entries = {
     { account: "Customer deposits", credit: sale.deposit },
   ],
   delivery: [
-    { account: "Stock", debit: delivery.net },
+    { account: "Materials in stock", debit: delivery.net },
     { account: "HST to claim back", debit: delivery.tax },
     { account: "Owed to Northline", credit: delivery.total },
   ],
   build: [
     { account: "Finished cabinets", debit: jobCosts[0].cost },
-    { account: "Materials", credit: jobCosts[0].cost },
+    { account: "Materials in stock", credit: jobCosts[0].cost },
   ],
   invoice: [
     { account: "Owed by Grace", debit: owing },
     { account: "Deposit used", debit: sale.deposit },
     { account: "Sales", credit: sale.net },
     { account: "HST to send in", credit: sale.tax },
+    { account: "Cost of the job", debit: jobCosts[0].cost },
+    { account: "Finished cabinets", credit: jobCosts[0].cost },
   ],
   payment: [
     { account: "Bank", debit: sale.paid },
@@ -97,18 +100,18 @@ interface Account {
 }
 export const accounts: Account[] = [
   { gifi: "1002", name: "Bank", debit: 46215, shown: true },
-  { gifi: "1060", name: "Receivables", debit: 21870, shown: true },
+  { gifi: "1062", name: "Receivables", debit: 21870, shown: true },
   { gifi: "1120", name: "Inventory", debit: 58340, shown: true },
   { gifi: "1740", name: "Equipment, at cost", debit: 92000 },
   { gifi: "1741", name: "Amortization to date", credit: 27500 },
-  { gifi: "2620", name: "Payables", credit: 17960, shown: true },
+  { gifi: "2621", name: "Payables", credit: 17960, shown: true },
   { gifi: "2680", name: "HST owing", credit: 10565, shown: true },
   { gifi: "2961", name: "Customer deposits", credit: 9000 },
   { gifi: "3140", name: "Shop loan", credit: 41200 },
   { gifi: "3500", name: "Shares", credit: 100 },
   { gifi: "3660", name: "Retained earnings, opening", credit: 33900 },
   { gifi: "8000", name: "Sales", credit: 612480, shown: true },
-  { gifi: "8320", name: "Materials", debit: 262310, shown: true },
+  { gifi: "8320", name: "Materials used", debit: 262310, shown: true },
   { gifi: "8360", name: "Subcontractors", debit: 64000 },
   { gifi: "9060", name: "Wages", debit: 118600 },
   { gifi: "8910", name: "Rent", debit: 42000 },
@@ -127,14 +130,40 @@ must(trialTotal === sum("credit"), "the sample trial balance does not balance");
 const booked = (name: string, key: "debit" | "credit") => accounts.find((a) => a.name === name)?.[key] ?? 0;
 
 export const kinds = [
-  { name: "Kitchens", sales: 264300, cost: 148200 },
-  { name: "Built-ins", sales: 128900, cost: 52400 },
-  { name: "Commercial", sales: 121480, cost: 78310 },
-  { name: "Vanities", sales: 71600, cost: 35900 },
-  { name: "Repairs", sales: 26200, cost: 11500 },
-].map((k) => ({ ...k, kept: k.sales - k.cost, share: Math.round(((k.sales - k.cost) / k.sales) * 100) }));
+  { name: "Kitchens", sales: 264300, cost: 148200, wages: 52000 },
+  { name: "Built-ins", sales: 128900, cost: 52400, wages: 22600 },
+  { name: "Vanities", sales: 71600, cost: 35900, wages: 14000 },
+  { name: "Commercial", sales: 121480, cost: 78310, wages: 24000 },
+  { name: "Repairs", sales: 26200, cost: 11500, wages: 6000 },
+].map((k) => {
+  const kept = k.sales - k.cost - k.wages;
+  return { ...k, kept, share: Math.round((kept / k.sales) * 100) };
+});
 must(kinds.reduce((t, k) => t + k.sales, 0) === booked("Sales", "credit"), "sales by kind of work do not match the year");
-must(kinds.reduce((t, k) => t + k.cost, 0) === booked("Materials", "debit") + booked("Subcontractors", "debit"), "costs by kind of work do not match the year");
+must(
+  kinds.reduce((t, k) => t + k.cost, 0) === booked("Materials used", "debit") + booked("Subcontractors", "debit"),
+  "costs by kind of work do not match the year",
+);
+
+must(kinds.reduce((t, k) => t + k.wages, 0) === booked("Wages", "debit"), "wages by kind of work do not match the year");
+
+/** The page the owner asks for to take to the bank. */
+const work = booked("Materials used", "debit") + booked("Subcontractors", "debit") + booked("Wages", "debit");
+const running = accounts.filter((a) => Number(a.gifi) >= 8600 && !["Wages"].includes(a.name)).reduce((t, a) => t + (a.debit ?? 0), 0);
+export const year = {
+  sales: booked("Sales", "credit"),
+  work,
+  running,
+  profit: booked("Sales", "credit") - work - running,
+  bank: booked("Bank", "debit"),
+  owed: booked("Receivables", "debit"),
+  stock: booked("Inventory", "debit"),
+  loan: booked("Shop loan", "credit"),
+};
+must(
+  year.profit === accounts.filter((a) => Number(a.gifi) >= 8000).reduce((t, a) => t + (a.credit ?? 0) - (a.debit ?? 0), 0),
+  "the year's profit does not match the accounts",
+);
 
 /** Money in the bank, week by week, thirteen weeks out. */
 const WEEKS: [week: string, bank: number][] = [

@@ -25,7 +25,7 @@ export const FAQ: FaqItem[] = [
   {
     question: "Will my accountant be happy with it?",
     answer:
-      "They get what they already ask for: a trial balance with the codes they file by, the general ledger, profit and loss, the balance sheet and your GST/HST worksheet, with the invoice or bill behind every number. They still file your taxes. They just stop chasing you for paper.",
+      "They get what they already ask for: a trial balance with the codes they file by, the general ledger, profit and loss, the balance sheet and your GST/HST worksheet, with the invoice or bill behind every number. They still do your income tax. They just stop chasing you for paper.",
   },
   {
     question: "Can the assistant mess up my records?",
@@ -35,7 +35,7 @@ export const FAQ: FaqItem[] = [
   {
     question: "Can my employees use it?",
     answer:
-      "Yes, and that is half the point. Someone on their first day can ask how to receive an order and watch it done on their own screen. Each person’s assistant can only see and do what you let that person see and do.",
+      "Yes, and that is half the point. Someone on their first day can ask how to receive an order and watch it done on their own screen. Each person’s assistant can only do what you let that person do.",
   },
   {
     question: "What does it not do?",

@@ -26,19 +26,20 @@ export const FEATURE_AREAS: FeatureArea[] = [
     items: [
       {
         title: "Does the work",
-        blurb: "Quotes, orders, bills, payments, stock counts: it writes them up, shows you what will change, and waits for your yes.",
+        blurb: "Quotes, orders, bills, payments, stock fixes: it writes them up, shows you what will change, and waits for your yes.",
       },
       { title: "Answers from your own records", blurb: "What’s low, who’s late, how the month went. Ask the way you’d ask a person." },
-      { title: "Draws live charts", blurb: "Describe the chart you want. It builds it on your numbers and keeps it on a dashboard." },
+      { title: "Draws live charts", blurb: "Describe the chart you want. It builds it on your numbers, and it’s up to date every time you open it." },
       { title: "Writes custom reports", blurb: "Ask for a spreadsheet or a PDF, laid out how you like, and download it." },
       { title: "Shows you how", blurb: "It opens the right screen, points at the next button and fills in the form with you. It stops before Save." },
       { title: "Notices first", blurb: "An order that hasn’t shipped or a delivery that’s late comes to you with the fix already written." },
       { title: "Reads what you hand it", blurb: "Drop in a photo of a receipt, a supplier’s PDF or a messy spreadsheet, and it works from that." },
       { title: "Takes texts", blurb: "Ask by text message. Anything that changes your records waits for your yes in the app." },
-      { title: "Takes forwarded email", blurb: "Send it the supplier’s email and it files what’s attached." },
+      { title: "Takes forwarded email", blurb: "Send it the supplier’s email and tell it what to do with what’s attached." },
       { title: "Looks things up", blurb: "It searches the web and shows you where it found the answer." },
       { title: "Sends the invoice", blurb: "It writes the email to your customer and attaches the PDF. You press send." },
-      { title: "Your choice of AI", blurb: "Use the provider you like, bring your own key, or run a model on a computer in your own office." },
+      { title: "Your choice of AI", blurb: "Use the provider you like, on your own account and your own key, or run it on a computer in your own office." },
+      { title: "A morning email", blurb: "What needs you today, before you’ve opened anything." },
     ],
   },
   {
@@ -49,7 +50,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Books that keep themselves", blurb: "A Canadian chart of accounts, with every sale, bill, build and payment posted to it as it happens." },
       { title: "The bank, matched", blurb: "Your bank activity lined up with your records, and a short list of what’s left to explain." },
       { title: "Month-end", blurb: "Profit and loss, balance sheet, cash flow and general ledger, then the month is locked." },
-      { title: "Year-end folder", blurb: "The closing entry, a trial balance with GIFI codes, an equipment schedule and the notes your accountant asks for." },
+      { title: "Year-end folder", blurb: "The closing entry, a trial balance with GIFI codes, and the notes your accountant asks for." },
       {
         title: "GST/HST worksheet",
         blurb: "Fills in from your invoices and bills. Open any figure to see the documents behind it. You file the return yourself.",
@@ -59,6 +60,13 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Payments, deposits and refunds", blurb: "Money in and out, one payment split across several invoices, and what’s still owed." },
       { title: "Credit notes", blurb: "Correct a mistake line by line, and put the goods back in stock if they came back." },
       { title: "Other currencies", blurb: "Buy and sell in another currency, with the exchange difference worked out." },
+      {
+        title: "Receipts that hold up",
+        blurb: "It flags a bill whose paperwork won’t support the tax you’re claiming, while you can still ask for a better one.",
+      },
+      { title: "Slips and thresholds", blurb: "T4A and T5018 slips for your subcontractors, and a warning before you cross the $30,000 GST line." },
+      { title: "A package for the bank", blurb: "What a lender asks for, from your own books, without a weekend of printing." },
+      { title: "Entries for their software", blurb: "If your accountant wants the period in their own program, export it as a journal file." },
     ],
   },
   {
@@ -87,6 +95,10 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Your own look", blurb: "Your logo, colours, paper size and columns on every document, with a live preview." },
       { title: "Shipping charges", blurb: "On orders and invoices, each with its own method, amount and tax." },
       { title: "Your web store, connected", blurb: "Orders come in from Shopify and stock goes back out to it." },
+      { title: "Price lists", blurb: "A price for each kind of customer, filled in on every quote." },
+      { title: "Customer statements", blurb: "Everything a customer owes, on one page, ready to send." },
+      { title: "Labels and tracking", blurb: "Buy the label, print it, and the tracking number lands on the order." },
+      { title: "Papers in French", blurb: "Quotes and invoices in the language your customer reads." },
     ],
   },
   {
@@ -98,6 +110,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "Receiving", blurb: "Receive a delivery in one go or as it trickles in, to the location you choose." },
       { title: "What’s on the way", blurb: "On-order quantities on every product and on the reorder report." },
       { title: "Several suppliers per product", blurb: "Each with its own cost, and one marked as your first choice." },
+      { title: "Reorder in one press", blurb: "A purchase order for each supplier, for everything that’s short." },
     ],
   },
   {
@@ -111,6 +124,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       { title: "What it’s worth", blurb: "Stock valued at what you really paid, freight and duty included, on any date." },
       { title: "What’s gathering dust", blurb: "How long each thing has sat, and how fast it moves. Export it to Excel." },
       { title: "Barcodes, lots and serial numbers", blurb: "Scan with the phone in your pocket, and trace any batch back to the delivery it came from." },
+      { title: "Counts on your phone", blurb: "Walk the shelves, type what’s there, and fix the differences together." },
     ],
   },
   {
@@ -139,7 +153,10 @@ export const FEATURE_AREAS: FeatureArea[] = [
     title: "Your team and your data",
     lede: "One set of records, and everybody sees what they should.",
     items: [
-      { title: "A role for each person", blurb: "Let people look, edit or run the place. Their assistant follows the same rules." },
+      {
+        title: "A role for each person",
+        blurb: "Let people look, edit or run the place, or see the stock without the prices. Their assistant can only do what they can.",
+      },
       { title: "Always up to date", blurb: "A change on one screen shows on everybody else’s straight away." },
       {
         title: "Bring it all in, take it all out",

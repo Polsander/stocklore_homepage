@@ -1,0 +1,30 @@
+---
+/** The delivery from the first screen again, done by hand. The right side stays put while the chores go by. */
+const CHORES = [
+  "Dig out the purchase order.",
+  "Check the bill against it.",
+  "Open the inventory app. Add ten sheets.",
+  "Open the bookkeeping program. Type in the bill.",
+  "Pick an account. Hope it’s the right one.",
+  "Split out the HST.",
+  "Put the paper in the pile for the accountant.",
+  "Do it all again for the next delivery.",
+];
+---
+
+<div class="sides ways">
+  <div>
+    <h3>The old way</h3>
+    <ol>
+      {CHORES.map((chore) => <li>{chore}</li>)}
+    </ol>
+  </div>
+  <div>
+    <div class="now">
+      <h3>With Stocklore</h3>
+      <p class="said">“The ply’s here. This is the bill.”</p>
+      <p class="yes"><span>Approve</span> Done.</p>
+      <p class="lead">Bookkeeping software asks you to come back later and write down what happened. Stocklore was there when it happened.</p>
+    </div>
+  </div>
+</div>

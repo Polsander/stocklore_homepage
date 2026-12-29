@@ -8,6 +8,7 @@
  * Nothing is removed from the layout, so the window never changes height. With
  * JavaScript off the first request reads as a finished picture.
  */
+import { SITE } from "../../data/site";
 import { amount, delivery, dollars, kinds, march, money, owing, quarter, sale } from "../../data/example";
 
 const ASKS = [
@@ -26,7 +27,7 @@ const INVOICES = [
 const CHECKS = [
   ["The bank matches", "84 of 84"],
   ["Every bill is in", "27"],
-  ["Stock agrees with the shelf", "$58,340.00"],
+  ["Stock agrees with the shelf", "$61,275.00"],
   ["HST for the quarter", money(quarter.owed)],
 ];
 ---
@@ -52,7 +53,7 @@ const CHECKS = [
           <p class="you">Everything on the Northline order arrived. Here’s their bill.<span class="file">northline-bill.jpg</span></p>
           <ul class="steps">
             <li data-from="1">Read the bill</li>
-            <li data-from="2">Checked it against the order: 10 sheets, right price</li>
+            <li data-from="2">Checked it against the order: ten sheets ordered, ten billed</li>
           </ul>
           <div class="over">
             <div class="card" data-from="3" data-to="4">
@@ -78,10 +79,10 @@ const CHECKS = [
           </p>
           <div class="over">
             <div class="card" data-from="3" data-to="4">
-              <p>Want this on your dashboard? It redraws itself as work gets done.</p>
-              <div class="actions"><button type="button" class="go" data-press data-point="3">Pin it</button></div>
+              <p>Want to keep this one? It’s up to date every time you open it.</p>
+              <div class="actions"><button type="button" class="go" data-press data-point="3">Keep it</button></div>
             </div>
-            <p class="it" data-from="4">Pinned. Ask for it as a spreadsheet or a PDF any time.</p>
+            <p class="it" data-from="4">It’s on your dashboard. Ask for it as a spreadsheet or a PDF any time.</p>
           </div>
         </div>
 
@@ -100,7 +101,7 @@ const CHECKS = [
         <div class="scene" data-scene="close" hidden>
           <p class="you">Is March ready for the accountant?</p>
           <ul class="steps">
-            <li data-from="1">Matched the bank</li>
+            <li data-from="1">Checked the bank against your records</li>
             <li data-from="2">Checked the bills, the stock and the HST</li>
           </ul>
           <div class="over">
@@ -109,11 +110,11 @@ const CHECKS = [
               <p>$86.20 at a gas station on March 14. Was that the van?</p>
               <div class="actions"><button type="button" class="go" data-press data-point="3">Yes, the van</button></div>
             </div>
-            <p class="it" data-from="4">March is closed. You kept {money(march.profit)}, and your accountant’s folder is ready.</p>
+            <p class="it" data-from="4">That was the last one. You kept {money(march.profit)}. March is ready to close, and so is your accountant’s folder.</p>
           </div>
         </div>
       </div>
-      <p class="ask-box" aria-hidden="true">Tell it what happened, or ask it anything</p>
+      <a class="ask-box" href={SITE.registerUrl}>Ask it about your own business</a>
     </div>
 
     <div class="screen">
@@ -139,7 +140,7 @@ const CHECKS = [
         <div class="table books">
           <p class="empty" data-to="4">Writes itself when you approve</p>
           <div class="quiet"><span>In the books</span><span class="num">Debit</span><span class="num">Credit</span></div>
-          <div data-from="4"><span>Stock</span><span class="num">{amount(delivery.net)}</span><span></span></div>
+          <div data-from="4"><span>Materials in stock</span><span class="num">{amount(delivery.net)}</span><span></span></div>
           <div data-from="4"><span>HST to claim back</span><span class="num">{amount(delivery.tax)}</span><span></span></div>
           <div data-from="4"><span>Owed to Northline</span><span></span><span class="num">{amount(delivery.total)}</span></div>
         </div>
@@ -149,9 +150,9 @@ const CHECKS = [
         <div class="head">
           <div>
             <p class="name">What we kept, by kind of work</p>
-            <p>Last year, sales less what the jobs cost</p>
+            <p>Last year, after materials, subcontractors and shop wages</p>
           </div>
-          <span class="over"><i class="pill" data-from="2" data-to="4">live</i><i class="pill good" data-from="4">pinned</i></span>
+          <span class="over"><i class="pill" data-from="2" data-to="4">live</i><i class="pill good" data-from="4">on your dashboard</i></span>
         </div>
         <div class="bars" data-grow="2">
           {
@@ -171,7 +172,12 @@ const CHECKS = [
       <div class="view" data-scene="show" hidden>
         <div class="over tall">
           <div class="page" data-to="2">
-            <div class="head"><p class="name">Invoices</p></div>
+            <div class="head">
+              <div>
+                <p class="name">Invoices</p>
+                <p>Newest first</p>
+              </div>
+            </div>
             <div class="table four">
               {
                 INVOICES.map(([ref, who, due, state], i) => (
@@ -216,10 +222,10 @@ const CHECKS = [
       <div class="view" data-scene="close" hidden>
         <div class="head">
           <div>
-            <p class="name">Close March</p>
+            <p class="name">March</p>
             <p>Everything your accountant will ask for</p>
           </div>
-          <span class="over"><i class="pill wait" data-to="4">open</i><i class="pill good" data-from="4">closed</i></span>
+          <span class="over"><i class="pill wait" data-to="4">one thing left</i><i class="pill good" data-from="4">ready to close</i></span>
         </div>
         <ul class="checks">
           {
@@ -247,7 +253,7 @@ const CHECKS = [
       <span data-whose>Assistant</span>
     </div>
   </div>
-  <p class="sample">A sample business. Press anything; nothing is saved.</p>
+  <p class="sample">This is a pretend shop. Not ready to bring your own? Sign up and run a pretend one for 15 days: fully stocked, and yours to break.</p>
 </div>
 
 <script>
@@ -259,7 +265,7 @@ const CHECKS = [
     const whose = stage.querySelector<HTMLElement>("[data-whose]")!;
     const status = stage.querySelector<HTMLElement>("[data-status]")!;
     const LAST = Number(stage.dataset.last);
-    let playing = "order";
+    let playing = stage.dataset.play!;
     let timer = 0;
 
     const scenes = () => all(`[data-scene="${playing}"]`);
@@ -289,8 +295,15 @@ const CHECKS = [
       });
       point(step);
     };
+    // On a phone the window is below the buttons, so a press brings it into view.
+    const reveal = () => {
+      const { top, bottom, height } = shell.getBoundingClientRect();
+      if (top >= 0 && bottom <= innerHeight) return;
+      shell.scrollIntoView({ block: height > innerHeight ? "start" : "nearest", behavior: still.matches ? "auto" : "smooth" });
+    };
     const play = (name: string) => {
       clearTimeout(timer);
+      all("[data-reject]").forEach((reject) => (reject.textContent = "Not yet"));
       playing = name;
       all("[data-scene]").forEach((scene) => (scene.hidden = scene.dataset.scene !== name));
       all("[data-ask]").forEach((ask) => ask.setAttribute("aria-pressed", String(ask.dataset.ask === name)));
@@ -309,7 +322,12 @@ const CHECKS = [
       next(1);
     };
 
-    all("[data-ask]").forEach((ask) => ask.addEventListener("click", () => play(ask.dataset.ask!)));
+    all("[data-ask]").forEach((ask) =>
+      ask.addEventListener("click", () => {
+        play(ask.dataset.ask!);
+        reveal();
+      }),
+    );
     all("[data-press]").forEach((press) =>
       press.addEventListener("click", () => {
         clearTimeout(timer);

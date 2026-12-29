@@ -10,6 +10,9 @@ import Shoebox from "../components/home/Shoebox.astro";
 import Stage from "../components/home/Stage.astro";
 import TextThread from "../components/home/TextThread.astro";
 import TrialBalance from "../components/home/TrialBalance.astro";
+import TwoWays from "../components/home/TwoWays.astro";
+import Walks from "../components/home/Walks.astro";
+import Button from "../components/ui/Button.astro";
 import { SITE } from "../data/site";
 import { FAQ, faqJsonLd } from "../data/faq";
 import "../styles/home.css";
@@ -52,10 +55,10 @@ const FOLDER = [
 const CONTROL = [
   { is: "It asks first.", so: "Nothing in your records changes until you approve it." },
   { is: "Give one to everybody.", so: "Each person’s assistant can only do what that person is allowed to do." },
-  { is: "Or do it by hand.", so: "Every page and every button is yours to use. The assistant is never the only way." },
+  { is: "Or do it by hand.", so: "Every record has its own page and its own buttons. Lean on the assistant as much or as little as you like." },
   { is: "It catches what people miss.", so: "The same supplier invoice twice, or a bill for more than arrived, gets stopped." },
   { is: "Every change has a name and a date.", so: "Yours, your team’s and the assistant’s." },
-  { is: "Pick your own AI.", so: "Use the provider you like, bring your own key, or run it on a computer in your own office." },
+  { is: "Pick your own AI.", so: "Use the provider you like, on your own account, or run it on a computer in your own office." },
   { is: "Switch it off.", so: "One switch, for the whole business. Everything else keeps working." },
 ];
 ---
@@ -73,8 +76,8 @@ const CONTROL = [
       <div class="wrap sides">
         <h1><span>You say it.</span> <span>It’s done, books and all.</span></h1>
         <p class="lead">
-          Stocklore is the assistant that does the work of a bookkeeper, an operations manager and an analyst. It runs your quotes, stock, jobs, purchasing,
-          invoices and payments, and the books come out finished. It replaces QuickBooks, and every app you’ve bolted onto it.
+          Stocklore is the AI that does the work of a bookkeeper, an operations manager and an analyst. Tell it what happened, and the paperwork, the stock and
+          the books are done. It replaces QuickBooks and every app you’ve bolted onto it. Built for small Canadian shops, trades and wholesalers.
         </p>
         <div>
           <SignupEmailForm />
@@ -84,10 +87,15 @@ const CONTROL = [
     </section>
     <div class="wrap"><Stage /></div>
 
+    <section class="wrap twice">
+      <h2>The plywood showed up. Two&nbsp;ways.</h2>
+      <TwoWays />
+    </section>
+
     <section class="wrap staff">
       <h2>Less software. More staff.</h2>
       <p class="lead">
-        Other software gives you more screens to fill in. Stocklore gives you somebody to hand it to, for you and for everyone who works for you.
+        Hand off the typing, the chasing and the adding up. Everyone gets an assistant, from you to the new hire, and your office manager gets to manage.
       </p>
       <Roles />
     </section>
@@ -97,14 +105,28 @@ const CONTROL = [
         <h2 class="wide">One kitchen, start to finish. Nobody opened a bookkeeping program.</h2>
         <div class="heads" aria-hidden="true"><p>You say it</p><p>It’s done</p></div>
         <JobStory />
-        <p class="key">A sample business. Every entry on this page balances to the cent.</p>
+        <div class="key">
+          <p>A pretend customer. Every entry on this page balances to the cent.</p>
+          <Button href={SITE.registerUrl}>Start free</Button>
+        </div>
       </div>
     </section>
 
     <section class="wrap curious">
-      <h2 class="wide">Ask it like a person. Get it back as a live chart.</h2>
-      <p class="lead">Any question, over your own numbers. Keep the answer on your dashboard, or take it away as a report.</p>
+      <h2 class="wide">Ask about your own numbers. Watch it draw the answer.</h2>
+      <p class="lead">Live charts, custom reports, any question you can think of. Keep the answer on your dashboard, or take it as a spreadsheet or a PDF.</p>
       <Questions />
+    </section>
+
+    <section class="paper teach">
+      <div class="wrap">
+        <h2 class="wide">Hire someone Monday. It trains them Monday.</h2>
+        <p class="lead">
+          It knows every screen. Ask how to do anything, and it opens the right page, points at the button and fills in the form, then leaves the last press to
+          you.
+        </p>
+        <Walks />
+      </div>
     </section>
 
     <section class="deep" id="books">
@@ -113,10 +135,7 @@ const CONTROL = [
           <h2>Keep your accountant.</h2>
           <h2>Cancel the rest.</h2>
           <div>
-            <p class="lead">
-              Bookkeeping software asks you to come back later and write down what happened. Stocklore was there when it happened. Year-end is a folder you hand
-              over.
-            </p>
+            <p class="lead">Every sale, bill, build and payment writes its own entry the moment it happens. Year-end is a folder you hand over.</p>
             <ul class="folder">
               {FOLDER.map((name) => <li>{name}</li>)}
             </ul>
@@ -131,7 +150,7 @@ const CONTROL = [
                 ))
               }
             </ul>
-            <p class="lead">One login, one bill, one set of records. Canadian sales tax is built in, line by line.</p>
+            <p class="lead">One login, one bill, one set of records. GST, HST, PST and QST, worked out on every line. Cancel each one when yours is on here.</p>
           </div>
         </div>
         <TrialBalance />
@@ -143,7 +162,7 @@ const CONTROL = [
         <h2>Hand it the shoebox</h2>
         <p>
           Your old bookkeeping file, the spreadsheets, the receipts, the photo of the notebook. Drop it in the chat or forward the email. It reads all of it,
-          files what it’s sure of, and asks about the rest.
+          sorts it, and shows you before anything is saved.
         </p>
         <Shoebox />
       </section>
@@ -176,6 +195,7 @@ const CONTROL = [
       <div id="price">
         <h2>Free while we’re in beta</h2>
         <p>The whole thing, for everyone on your team. No card. You’ll hear the price before any charge, and you choose whether to stay.</p>
+        <p>Not ready to bring your own business? Run a pretend one for 15 days. It comes fully stocked, and it’s yours to break.</p>
         <p class="fine">It’s a beta, so keep your own copies: we may need to reset data, and we’ll try to warn you first.</p>
       </div>
       <div id="questions">

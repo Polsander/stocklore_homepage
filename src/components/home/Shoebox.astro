@@ -12,7 +12,7 @@ const filed = SORTED.reduce((total, [, count]) => total + count, 0);
 <div
   class="ui box"
   role="img"
-  aria-label={`Example: an old bookkeeping file, spreadsheets, a supplier's PDF and photos of receipts go in; ${filed.toLocaleString("en-CA")} records come out filed, with 3 to look at`}
+  aria-label={`Example: an old bookkeeping file, spreadsheets, a supplier's PDF and photos of receipts go in; ${filed.toLocaleString("en-CA")} records come out sorted and ready to save, with 3 to look at`}
 >
   <div class="pile">
     <p>prices FINAL v3.xlsx</p>
@@ -30,6 +30,6 @@ const filed = SORTED.reduce((total, [, count]) => total + count, 0);
         </p>
       ))
     }
-    <p class="doubt">{filed.toLocaleString("en-CA")} filed. <b>3 need a look from you.</b></p>
+    <p class="doubt">{filed.toLocaleString("en-CA")} ready to save. <b>3 need a look from you.</b></p>
   </div>
 </div>

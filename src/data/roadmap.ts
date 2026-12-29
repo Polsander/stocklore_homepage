@@ -33,6 +33,14 @@ export const ROADMAP: RoadmapItem[] = [
     date: "2026-12",
   },
   {
+    id: "team-roles",
+    title: "Set each person’s role in the app",
+    blurb: "An administrator can change a teammate between view, edit and admin from their page.",
+    status: "shipped",
+    area: "platform",
+    date: "2026-12",
+  },
+  {
     id: "assistant-files-out",
     title: "Files from the assistant",
     blurb: "Ask for a spreadsheet or a PDF and the assistant generates it for you to download.",
@@ -103,7 +111,8 @@ export const ROADMAP: RoadmapItem[] = [
   {
     id: "document-links",
     title: "Linked documents",
-    blurb: "Link any document to any other and see the related ones on every record; copy a document, or restore a deleted one as a new draft.",
+    blurb:
+      "Link quotes, orders, bills and invoices to each other and see the related ones on every record; copy a document, or restore a deleted one as a new draft.",
     status: "shipped",
     area: "platform",
     date: "2026-09",
@@ -120,7 +129,7 @@ export const ROADMAP: RoadmapItem[] = [
     id: "spreadsheet-import",
     title: "Spreadsheet import for 18 kinds of data",
     blurb:
-      "Products, contacts, opening stock, BOMs, invoices, orders and more, through a staging grid that checks every row before it lands — plus a one-click export of your whole workspace.",
+      "Products, contacts, opening stock, BOMs, invoices, orders and more, through a staging grid that checks every row before it lands — plus an export of your records to Excel.",
     status: "shipped",
     area: "platform",
     date: "2026-08",
@@ -263,14 +272,15 @@ export const ROADMAP: RoadmapItem[] = [
   {
     id: "year-end",
     title: "Year-end folder",
-    blurb: "The closing entry, a trial balance with GIFI codes, an equipment schedule and the notes pack for your accountant.",
+    blurb: "The closing entry, a trial balance with GIFI codes and the notes pack for your accountant.",
     status: "planned",
     area: "platform",
   },
   {
     id: "jobs",
     title: "Jobs, the calendar and the crew",
-    blurb: "A page for each job, visits and a crew calendar, hours, photos, sign-off, work orders, approved changes and stage billing.",
+    blurb:
+      "A page for each job, visits and a crew calendar, hours, photos, sign-off, work orders, approved changes, stage billing and holdbacks, and a warning when the parts won’t arrive in time.",
     status: "in-progress",
     area: "sales",
   },
@@ -306,7 +316,7 @@ export const ROADMAP: RoadmapItem[] = [
     id: "migration-kits",
     title: "Bring over your old books",
     blurb:
-      "Your old bookkeeping file, and everything else in the shoebox, read and filed in one go. Spreadsheets, PDFs and photos can be imported one at a time today.",
+      "Your old bookkeeping file, and everything else in the shoebox, read and filed in one go. Spreadsheets, PDFs and photos can be imported today, and you check each one before it is saved.",
     status: "planned",
     area: "platform",
   },
@@ -353,9 +363,58 @@ export const ROADMAP: RoadmapItem[] = [
     area: "platform",
   },
   {
-    id: "team-roles",
-    title: "Set each person’s role in the app",
-    blurb: "The roles are enforced today; this adds the switch.",
+    id: "slips-thresholds",
+    title: "Slips and GST thresholds",
+    blurb: "T4A and T5018 slips, and a warning before you cross the $30,000 line where you have to register.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "tax-relief",
+    title: "First Nations tax relief",
+    blurb: "The point-of-sale relief worked out on the line, with the proof kept beside it.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "lender-package",
+    title: "A package for the bank, and a file for your accountant",
+    blurb: "What a lender asks for, and the period’s entries as a journal file for other bookkeeping software.",
+    status: "planned",
+    area: "platform",
+  },
+  {
+    id: "customer-papers",
+    title: "Price lists, statements and papers in French",
+    blurb: "A price for each kind of customer, a statement of everything one owes, and documents in either language.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "labels-tracking",
+    title: "Shipping labels and tracking",
+    blurb: "Buy and print the label, with the tracking number on the order.",
+    status: "planned",
+    area: "sales",
+  },
+  {
+    id: "reorder-counts",
+    title: "One-press reorder and phone counts",
+    blurb: "A purchase order for each supplier for what’s short, and stock counts from a phone. Ask the assistant for the orders today.",
+    status: "planned",
+    area: "inventory",
+  },
+  {
+    id: "morning-email",
+    title: "A morning email",
+    blurb: "What needs you today. The same alerts are in the app now.",
+    status: "planned",
+    area: "ai",
+  },
+  {
+    id: "stock-room-role",
+    title: "A role for the stock room",
+    blurb: "See and count the stock without seeing the prices. Look, edit and admin roles are on today.",
     status: "planned",
     area: "platform",
   },
@@ -406,3 +465,16 @@ export const formatMonth = (yyyyMm: string): string => {
     year: "numeric",
   });
 };
+
+/** The top of /roadmap: what an account can do today, in one breath. The entries above are the detail. */
+export const ON_TODAY = [
+  "The assistant: answers, live charts, spreadsheets and PDFs, and changes you approve",
+  "Quotes, orders, shipping and invoices, emailed as PDFs",
+  "Purchase orders, receiving, and bills checked against what arrived",
+  "Stock in more than one place, transfers, and low-stock alerts",
+  "Recipes and build orders",
+  "Payments, deposits, refunds and credit notes",
+  "GST, HST, PST and QST on every line, and the GST/HST worksheet",
+  "Spreadsheets, PDFs and photos in; Excel out",
+  "Ready-made dashboards, roles for your team, and a demo company",
+];
